@@ -1,0 +1,20 @@
+import { Theme } from "theme.slint";
+// Candidate window design reference. Production candidate stays native
+// Win32 inside the TSF DLL (in-process in every app); palette/radius
+// here are the tokens it should follow. Stable position, no flicker.
+export component CandidateWindow inherits Window {
+    title: "Candidates";
+    width: 360px; height: 264px;
+    background: Theme.card;
+    in property <[string]> candidates: ["ami", "amar", "amake", "amader", "ami-i", "amra"];
+    in-out property <int> selected: 0;
+    Rectangle { border-radius: 16px; border-width: 1px; border-color: Theme.line; background: Theme.card;
+        for word[i] in candidates: Rectangle {
+            x: 12px; y: 12px + i * 40px; width: 336px; height: 38px; border-radius: 10px;
+            background: selected == i ? #dcf5eb : transparent;
+            Text { x: 14px; text: (i + 1) + ".  " + word; color: selected == i ? Theme.accent : Theme.ink;
+                   font-size: 18px; font-weight: selected == i ? 800 : 400; vertical-alignment: center; }
+            TouchArea { clicked => { selected = i; } }
+        }
+    }
+}

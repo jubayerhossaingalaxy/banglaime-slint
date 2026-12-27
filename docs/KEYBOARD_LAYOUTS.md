@@ -1,0 +1,45 @@
+# Keyboard Layouts & Shortcuts
+
+Suborno IME supports four Bangla keyboard layouts with a unified global toggle shortcut (`Ctrl+Alt+B`).
+
+Select the active layout from the Suborno Top Bar. When the Top Bar is hidden, right-click the Suborno tray icon and choose a layout from **Keyboard Layout**. All four layouts run on Suborno's single TSF profile (`...E501`) under the Bangla (Bangladesh) TSF language (`0x0845`); the chosen layout is stored as `CurrentLayout` under `HKCU\Software\Suborno`. You do not need to use `Win + Space` to switch between Suborno layouts. Hiding the Windows language bar / input indicator is **optional and off by default**; the Settings opt-in applies the legacy bar ON with `ShowStatus=3` (Hidden), saving previous values once and restoring them on untick/uninstall, with no guarantee that the taskbar indicator disappears (real-PC proof required). If Windows per-app input ("Let me use a different input method for each app window") is enabled, a newly focused app would otherwise start on the default input method; when Bangla mode is on, Suborno activates its single profile in the app that comes to the foreground, with the layout taken from the registry, so Bangla typing follows the user without re-selecting a layout per app.
+
+## Global Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl + Alt + B` | Toggle Bangla typing vs. English passthrough (commits active composition safely) |
+| `Up` / `Down` / `Tab` | Navigate candidate popup (when multiple candidates are visible) |
+| `Space` / `Enter` | Commit selected candidate and insert space/newline |
+| `Esc` / `Ctrl + Backspace` | Cancel active composition buffer |
+
+---
+
+## 1. Avro Phonetic
+
+- Full Avro phonetic rule set: `ami` -> আমি, `bangla` -> বাংলা, `amar sOnar bangla` -> আমার সোনার বাংলা, `brriShTi` -> বৃষ্টি, `kShoma` -> ক্ষমা, `shoNgkho` -> শঙ্খ, `onno` -> অন্ন.
+- Uses `` ` `` (backtick) as join-breaker (`্` / vowel break).
+- Digits convert `0..9` to `০..৯` (including decimal numbers like `0.8` -> `০.৮` and `3.14` -> `৩.১৪`).
+- Auto-correct (`autocorrect.tsv` → `autocorrect.sbd`) supported.
+
+## 2. Khipro (`bn-khipro.mim`)
+
+- Shift-less compositional Bangla layout driven by M17N state machine (`resources/layouts/bn-khipro.mim`, staged under runtime `assets/`).
+- Common sequences:
+  - Consonants: `k` -> ক, `kh` -> খ, `tf` -> ট, `tff` -> ঠ, `df` -> ড, `dff` -> ঢ, `nf` -> ণ, `sf` -> ষ, `sh` -> শ, `rf` -> ড়, `rff` -> ঢ়, `x` -> ং (`baxla` -> বাংলা).
+  - Khondotta & Slicer: `t/` -> ৎ; `/` breaks conjuncts (`kkh` -> ক্ষ, `kkh/` -> কখ); `;` acts as separator (`k;kh` -> কখ).
+  - Phola & Reph: `kr` -> ক্র, `kz` -> ক্য, `rz` -> র‍্য, `rrk` -> র্ক.
+  - Explicit Hasanta: `qq` (`kqqnf` -> ক্ণ).
+
+## 3. National (Jatiyo)
+
+- Fixed keyboard layout with zero external regex dependencies.
+- Supports both:
+  - **Normal Mode**: Unicode logical order (`hfQVf` -> বাংলা, `jcf` -> কো).
+  - **Traditional Mode**: Pre-base kar (`ি`, `ে`, `ৈ`) typed before consonant or multi-consonant cluster (`dj` -> কি, `cjf` -> কো, `djgNgm` -> ক্ষ্মি, `ckgvf` -> ত্রো).
+- Post-cluster Reph (`A`) and phalas (`z` = `্র`, `Z` = `্য`) reorder automatically (`jmA` -> কর্ম, `jdz` -> ক্রি).
+
+## 4. Probhat
+
+- Fixed phonetic-inspired keymap supporting **Normal** (`baLla` -> বাংলা, `baMla` -> বাঙলা, `ki` -> কি, `k[a` -> কো) and **Traditional** (`ik` -> কি, `[k` -> কে, `ik/S/m` -> ক্ষ্মি) typing styles.
+- Post-cluster Reph (`|`) reorders before the consonant cluster automatically.

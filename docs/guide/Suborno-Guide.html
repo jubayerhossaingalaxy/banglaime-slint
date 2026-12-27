@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>সুবর্ণ গাইড — Suborno Guide</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Noto Sans Bengali", "Nirmala UI", sans-serif; color: #17211a; background: #fff; }
+  .page { width: 210mm; min-height: 296mm; padding: 16mm 15mm; page-break-after: always; position: relative; }
+  .page:last-child { page-break-after: auto; }
+  .logo { width: 34mm; height: 34mm; border-radius: 7.2mm; background: #f4f5f6; display: flex; align-items: center; justify-content: center; position: relative; margin: 0 auto; }
+  .logo::before { content: ""; position: absolute; inset: 4.4mm; border-radius: 50%; background: linear-gradient(90deg, #e51a22 0 50%, #006a4e 50% 100%); box-shadow: 0 0 0 1.7mm #fff, 0 0 0 2mm #006a4e; }
+  .logo span { position: relative; color: #fff; font-size: 15mm; font-weight: 900; line-height: 1; }
+  .logo.small { width: 11mm; height: 11mm; margin: 0; }
+  .logo.small span { font-size: 6.5mm; }
+  .cover { text-align: center; padding-top: 42mm; background: linear-gradient(160deg, #eaf6ef 0%, #ffffff 55%, #fdeeee 100%); }
+  .cover h1 { font-size: 30mm; margin-top: 8mm; }
+  .cover .en { font-size: 7mm; color: #006a4e; letter-spacing: 2mm; font-weight: 700; }
+  .cover .slogan { font-size: 6mm; margin-top: 6mm; color: #33413a; }
+  .cover .ver { margin-top: 14mm; display: inline-block; background: #006a4e; color: #fff; padding: 2.5mm 7mm; border-radius: 999px; font-size: 4.5mm; }
+  .cover .foot { margin-top: 22mm; color: #5a6b60; font-size: 4.2mm; line-height: 1.9; }
+  h2 { font-size: 8.5mm; margin-bottom: 3mm; }
+  h2 .en { font-size: 4.5mm; color: #006a4e; font-weight: 700; letter-spacing: 1mm; display: block; }
+  .lead { font-size: 4.6mm; color: #33413a; line-height: 1.75; margin-bottom: 6mm; }
+  .card { background: #f4faf6; border: 0.4mm solid #d3ded6; border-radius: 4mm; padding: 5mm 6mm; margin-bottom: 4.5mm; }
+  .card h3 { font-size: 5.4mm; margin-bottom: 2mm; }
+  .card p, .card li { font-size: 4.4mm; line-height: 1.8; color: #26332b; }
+  .card ul { padding-left: 6mm; }
+  .steps { counter-reset: step; }
+  .step { display: flex; gap: 4mm; margin-bottom: 4.5mm; align-items: flex-start; }
+  .step .n { counter-increment: step; flex: 0 0 9mm; height: 9mm; border-radius: 50%; background: #006a4e; color: #fff; font-size: 5mm; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .step .n::before { content: counter(step); }
+  .step div p { font-size: 4.5mm; line-height: 1.75; }
+  .step b { font-size: 5mm; }
+  .topbar { display: inline-flex; align-items: center; gap: 4mm; background: #17211a; color: #fff; border-radius: 999px; padding: 2.5mm 6mm 2.5mm 3mm; font-size: 5mm; }
+  .topbar .dot { width: 8mm; height: 8mm; border-radius: 50%; background: linear-gradient(90deg, #e51a22 0 50%, #006a4e 50% 100%); box-shadow: 0 0 0 0.6mm #fff; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .candidate { width: 52mm; background: #17211a; color: #fff; border-radius: 3.5mm; overflow: hidden; font-size: 5.5mm; }
+  .candidate div { padding: 2.6mm 4mm; display: flex; gap: 4mm; }
+  .candidate .sel { background: #0a7a3d; border-left: 1.6mm solid #ff6347; }
+  .candidate .num { color: #b9c9be; }
+  .candidate .sel .num { color: #fff; }
+  .example { display: flex; align-items: center; gap: 5mm; font-size: 6mm; margin: 3mm 0; }
+  .example .roman { font-family: Consolas, monospace; background: #eef3f0; padding: 2mm 4mm; border-radius: 2.5mm; }
+  .example .arrow { color: #e51a22; font-weight: 700; }
+  .example .bangla { font-weight: 700; color: #006a4e; }
+  .grid { display: flex; gap: 4.5mm; }
+  .grid .card { flex: 1; }
+  .kbd { display: inline-block; background: #fff; border: 0.4mm solid #c8d5cc; border-bottom-width: 1mm; border-radius: 2mm; padding: 0.6mm 3mm; font-family: Consolas, monospace; font-size: 4.2mm; }
+  .osk { background: #f4faf6; border: 0.4mm solid #d3ded6; border-radius: 4mm; padding: 4mm; }
+  .osk .row { display: flex; gap: 2mm; margin-bottom: 2mm; }
+  .osk .key { flex: 1; text-align: center; background: #fff; border: 0.35mm solid #d3ded6; border-radius: 2mm; padding: 2.2mm 0; font-size: 4.4mm; }
+  .osk .key.wide { flex: 2; }
+  .osk .key.space { flex: 6; }
+  .osk .key.on { background: #0a7a3d; color: #fff; font-weight: 700; }
+  .warn { background: #fff7e8; border-color: #ecd9ae; }
+  .pageno { position: absolute; bottom: 9mm; left: 0; right: 0; text-align: center; color: #8aa093; font-size: 3.8mm; }
+  a { color: #006a4e; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div class="logo"><span>স</span></div>
+  <h1>সুবর্ণ</h1>
+  <div class="en">SUBORNO GUIDE</div>
+  <p class="slogan">ভাষা আমার অধিকার, লেখা আমার শক্তি</p>
+  <div><span class="ver">সংস্করণ ০.১.০ · Version 0.1.0</span></div>
+  <p class="foot">একবার বাছলেই সব অ্যাপে বাংলা<br>Pick once — Bangla in every app<br><br>কপিরাইট © ২০২৬ Jubayer Hossain</p>
+</section>
+
+<section class="page">
+  <h2><span class="en">GETTING STARTED</span>শুরু করুন</h2>
+  <p class="lead">সুবর্ণ Windows-এর বাংলা কীবোর্ড। ইনস্টলের পর শুরুতে English থাকে — আপনি বাছলেই বাংলা চালু হবে।</p>
+  <div class="steps">
+    <div class="step"><div class="n"></div><div><b>ইনস্টল করুন</b><p>Setup চালিয়ে “পরবর্তী” চাপুন। কোনো অ্যাপ বন্ধ করতে হবে না, PC restart-ও লাগবে না। সেটিংস আর শেখা শব্দ থেকে যাবে।</p></div></div>
+    <div class="step"><div class="n"></div><div><b>Top Bar থেকে Avro বাছুন</b><p>পর্দার ওপরে ছোট্ট Top Bar থাকে। ওখানে click করে Avro বাছুন।</p>
+      <p style="margin-top:3mm"><span class="topbar"><span class="dot">স</span> Avro &nbsp;⚙ &nbsp;✕</span></p></div></div>
+    <div class="step"><div class="n"></div><div><b>লিখুন</b><p>যেকোনো অ্যাপে Roman অক্ষরে বাংলা উচ্চারণ লিখুন — বাংলা হয়ে যাবে। একবার বাছলেই সব অ্যাপে একই layout থাকবে, বারবার বাছতে হবে না।</p></div></div>
+    <div class="step"><div class="n"></div><div><b>English চাইলে</b><p>Top Bar থেকে English বাছুন, অথবা <span class="kbd">Win</span> + <span class="kbd">Space</span> চাপুন। সব জায়গায় English হয়ে যাবে।</p></div></div>
+  </div>
+  <div class="card warn"><h3>বাংলা হচ্ছে না?</h3><p>Top Bar-এ Avro আছে কিনা দেখুন। না থাকলে আবার Avro বাছুন। তবু না হলে Settings → সাহায্য → সমস্যা জানান থেকে রিপোর্ট পাঠান।</p></div>
+  <div class="pageno">সুবর্ণ গাইড · ২</div>
+</section>
+
+<section class="page">
+  <h2><span class="en">TYPING</span>বাংলা লেখা</h2>
+  <p class="lead">Avro layout-এ বাংলা শব্দের উচ্চারণ Roman অক্ষরে লিখলেই হয়।</p>
+  <div class="example"><span class="roman">amar</span><span class="arrow">→</span><span class="bangla">আমার</span></div>
+  <div class="example"><span class="roman">ami</span><span class="arrow">→</span><span class="bangla">আমি</span></div>
+  <div class="example"><span class="roman">amar sOnar bangla ami tOmay valObasi</span><span class="arrow">→</span><span class="bangla">আমার সোনার বাংলা আমি তোমায় ভালোবাসি</span></div>
+  <div class="grid">
+    <div class="card"><h3>পরামর্শ তালিকা</h3>
+      <div class="candidate">
+        <div class="sel"><span class="num">1</span> আমার</div>
+        <div><span class="num">2</span> আমরা</div>
+        <div><span class="num">3</span> আমাদের</div>
+      </div>
+      <p style="margin-top:3mm">লেখার সময় ৩টি পরামর্শ আসে। <span class="kbd">1</span>–<span class="kbd">3</span> চাপলে বা click করলে বাছা যাবে। <span class="kbd">Space</span> দিলে প্রথমটাই বসবে।</p></div>
+    <div class="card"><h3>নিজে শেখে</h3><p>যে শব্দ বারবার বাছবেন, সুবর্ণ তা মনে রাখবে আর পরের বার আগে দেখাবে। শেখা শব্দ Settings → লেখা থেকে দেখা ও মোছা যায়।</p>
+      <h3 style="margin-top:4mm">ভুল হলে লাল দাগ</h3><p>ভুল বানানের নিচে লাল ঢেউ-দাগ আসবে, যাতে চোখে পড়ে।</p></div>
+  </div>
+  <div class="card"><h3>Layout চারটি</h3><p><b>Avro</b> — Roman উচ্চারণে লেখা। <b>Khipro</b>, <b>National</b>, <b>Probhat</b> — নির্দিষ্ট key-তে নির্দিষ্ট বাংলা অক্ষর। Top Bar থেকে যেকোনো সময় বদলানো যায়। নিজের নিয়ম বানাতে Settings → লেখা → Layout Editor।</p></div>
+  <div class="pageno">সুবর্ণ গাইড · ৩</div>
+</section>
+
+<section class="page">
+  <h2><span class="en">TOP BAR, TRAY &amp; KEYBOARD</span>Top Bar, Tray ও পর্দার কীবোর্ড</h2>
+  <div class="card"><h3>Top Bar</h3><p>ছোট্ট pill-আকারের বার। বাঁয়ে স লোগো, মাঝে layout-এর নাম, ডানে ⚙ (Settings) আর ✕। টেনে যেকোনো জায়গায় রাখা যায়, জায়গাটা মনে থাকে।</p>
+  <p style="margin-top:2mm">✕ চাপলে দুটি পছন্দ আসবে: <b>Tray-তে লুকান</b> অথবা <b>পুরোপুরি বন্ধ করুন</b>।</p></div>
+  <div class="card"><h3>System Tray</h3><p>Taskbar-এর ডানদিকে স আইকন থাকে। <b>Double click</b> করলে Top Bar ফিরে আসবে। <b>Right click</b> করলে menu খুলবে — layout, Settings, বন্ধ করা সব ওখানে। আইকন না দেখলে <span class="kbd">^</span> চাপুন।</p></div>
+  <div class="card"><h3>পর্দার কীবোর্ড (OSK)</h3>
+    <div class="osk">
+      <div class="row"><span class="key on">ENG</span><span class="key">Bangla</span><span class="key">1</span><span class="key">2</span><span class="key">3</span><span class="key wide">Backspace</span></div>
+      <div class="row"><span class="key wide">Tab</span><span class="key">q</span><span class="key">w</span><span class="key">e</span><span class="key">r</span><span class="key">t</span><span class="key wide">Enter</span></div>
+      <div class="row"><span class="key wide">Caps</span><span class="key">a</span><span class="key">s</span><span class="key">d</span><span class="key">f</span><span class="key">g</span></div>
+      <div class="row"><span class="key wide">Shift</span><span class="key">z</span><span class="key">x</span><span class="key">c</span><span class="key">v</span><span class="key wide">Shift</span></div>
+      <div class="row"><span class="key">Ctrl</span><span class="key space">Space</span><span class="key">Ctrl</span></div>
+    </div>
+    <p style="margin-top:3mm">Mouse দিয়ে click করে লেখা যায়। আকার Settings → টপ বার থেকে বদলানো যায়।</p></div>
+  <div class="pageno">সুবর্ণ গাইড · ৪</div>
+</section>
+
+<section class="page">
+  <h2><span class="en">SETTINGS</span>সেটিংস</h2>
+  <p class="lead">Top Bar-এর ⚙ চাপলেই Settings খুলবে। ওপরে ডানদিকে <b>EN | বাংলা</b> — পুরো app-এর ভাষা বদলায়, Save করলে মনে থাকে।</p>
+  <div class="grid">
+    <div class="card"><h3>সাধারণ</h3><p>শুরুর layout, Windows চালুতে সুবর্ণ, Welcome আবার দেখা, হালনাগাদ, সেটিংস ফাইলে রাখা ও ফেরত আনা।</p></div>
+    <div class="card"><h3>চেহারা</h3><p>Light / Dark theme, পরামর্শ দেখানো, বড় লেখা, animation কমানো।</p></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>টপ বার</h3><p>Top Bar দেখানো/লুকানো, স্বচ্ছতা slider (টানলেই সঙ্গে সঙ্গে বদলায়), পর্দার কীবোর্ডের আকার, Taskbar indicator লুকানো।</p></div>
+    <div class="card"><h3>লেখা</h3><p>Autocorrect, পরামর্শ, শেখা শব্দ দেখা/মোছা, নিজের layout নিয়ম বানানো।</p></div>
+  </div>
+  <div class="card"><h3>সাহায্য</h3><p>সমস্যা জানান, যোগাযোগ, এই গাইড, গোপনীয়তা আর সম্পর্কে — সব এক জায়গায়।</p>
+  <p>বদল করে <b>Save</b> চাপলে তবেই থাকবে; <b>Cancel</b> চাপলে আগের অবস্থায় ফিরে যাবে।</p></div>
+  <div class="pageno">সুবর্ণ গাইড · ৫</div>
+</section>
+
+<section class="page">
+  <h2><span class="en">SYNCTYPE — VOICE TYPING</span>SyncType — মুখে বলে লেখা</h2>
+  <p class="lead">Phone-এ মুখে বাংলা বলবেন, লেখা PC-তে চলে আসবে।</p>
+  <div class="steps">
+    <div class="step"><div class="n"></div><div><b>একই Wi-Fi</b><p>PC আর phone একই Wi-Fi-তে রাখুন।</p></div></div>
+    <div class="step"><div class="n"></div><div><b>QR scan করুন</b><p>PC-তে SyncType খুললে QR code আর IP ঠিকানা দেখাবে। Phone দিয়ে QR scan করুন, অথবা IP লিখুন।</p></div></div>
+    <div class="step"><div class="n"></div><div><b>মুখে বলুন</b><p>Phone-এ বললেই লেখা PC-র যেখানে cursor আছে সেখানে বসবে।</p></div></div>
+  </div>
+  <div class="card warn"><h3>Connect হচ্ছে না?</h3><p>দুটি যন্ত্র একই Wi-Fi-তে আছে কিনা দেখুন। IP ঠিকানা হুবহু লিখুন — “Copy IP” বোতামে ঠিকানা copy হয়।</p></div>
+  <div class="card"><h3>গোপনীয়তা</h3><p>আপনি যা লেখেন তা এই computer-এর বাইরে পাঠানো হয় না। শেখা শব্দ শুধু এই computer-এ থাকে। Bug Report-এ শুধু version, layout আর theme থাকে — আপনার লেখা থাকে না। Email আপনি নিজে Send না করলে কিছুই যায় না।</p></div>
+  <div class="pageno">সুবর্ণ গাইড · ৬</div>
+</section>
+
+<section class="page">
+  <h2><span class="en">HELP &amp; CONTACT</span>সমস্যা হলে</h2>
+  <div class="card"><h3>সমস্যা জানান</h3><p>Settings → সাহায্য → সমস্যা জানান। “রিপোর্ট কপি করুন” চাপলে ছোট্ট রিপোর্ট copy হবে, “ইমেইল অ্যাপ খুলুন” চাপলে ঠিকানা বসানো email খুলবে। সঙ্গে লিখুন: কোন app, কী লিখেছিলেন, কী আশা করেছিলেন, কী হলো।</p></div>
+  <div class="card"><h3>যোগাযোগ</h3>
+    <p>ইমেইল: <a href="mailto:jubayerhossainbook@gmail.com">jubayerhossainbook@gmail.com</a></p>
+    <p>Facebook: <a href="https://www.facebook.com/iamjubayerhossainpk/">facebook.com/iamjubayerhossainpk</a></p></div>
+  <div class="card"><h3>হালনাগাদ</h3><p>নতুন সংস্করণ এলে জানানো হবে। Internet না থাকলে চুপচাপ থাকবে, বিরক্ত করবে না।</p></div>
+  <div class="card"><h3>Uninstall</h3><p>Windows Settings → Apps থেকে সুবর্ণ সরানো যায়। সেটিংস আর শেখা শব্দ থেকে যাবে, যাতে আবার ইনস্টল করলে ফিরে পান। সব মুছতে চাইলে uninstall-এর সময় সেই পছন্দে টিক দিন।</p></div>
+  <div style="text-align:center; margin-top:12mm">
+    <div class="logo small" style="margin:0 auto"><span>স</span></div>
+    <p style="margin-top:4mm; font-size:5mm"><b>ভাষা আমার অধিকার, লেখা আমার শক্তি</b></p>
+    <p style="color:#5a6b60; font-size:4.2mm; margin-top:2mm">কপিরাইট © ২০২৬ Jubayer Hossain · সংস্করণ ০.১.০</p>
+  </div>
+  <div class="pageno">সুবর্ণ গাইড · ৭</div>
+</section>
+
+</body>
+</html>

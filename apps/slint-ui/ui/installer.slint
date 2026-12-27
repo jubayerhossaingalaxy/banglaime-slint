@@ -1,0 +1,80 @@
+import { Theme } from "theme.slint";
+import { Btn, Motifs } from "components.slint";
+
+// Installer: Welcome, License, Layout, Features, Installing, Complete,
+// Update, Up to date, Uninstall. Sidebar steps, mint theme, motifs in
+// background corners only, per-step fade/slide + animated progress.
+export component InstallerWindow inherits Window {
+    title: "Suborno Setup";
+    width: 860px; height: 720px;
+    background: Theme.bg;
+    in-out property <int> step: 0;
+    in-out property <float> progress: 0.72;
+    callback next();
+    callback back();
+    callback cancel();
+
+    Motifs { width: 100%; height: 100%; }
+
+    // Sidebar
+    Rectangle { x: 0; y: 0; width: 220px; height: 100%; background: Theme.accent;
+        Text { x: 32px; y: 44px; text: "Suborno"; color: white; font-size: 32px; font-weight: 800; }
+        Text { x: 32px; y: 88px; text: "Bangla Keyboard"; color: #ffffffcc; font-size: 15px; }
+        for name[i] in ["Welcome", "License", "Layout", "Features", "Installing", "Complete"]: Rectangle {
+            x: 28px; y: 150px + i * 58px; width: 164px; height: 44px;
+            Rectangle { width: 34px; height: 34px; border-radius: 17px; background: step == i ? white : #ffffff55;
+                Text { text: i + 1; color: Theme.accent; font-size: 16px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
+            Text { x: 48px; y: 6px; text: name; color: white; font-size: 18px; font-weight: 700; }
+        }
+    }
+
+    // Step content (fade via opacity animation on step change in host)
+    if step == 0: Rectangle { x: 260px; y: 120px;
+        Text { text: "Welcome to Suborno"; color: Theme.ink; font-size: 36px; font-weight: 800; }
+        Text { y: 60px; text: "Type Bangla easily, in every app."; color: Theme.muted; font-size: 19px; }
+        Text { y: 120px; text: "Version 1.0.0  -  Windows 10 / 11"; color: Theme.accent; font-size: 17px; font-weight: 700; } }
+    if step == 1: Rectangle { x: 260px; y: 120px;
+        Text { text: "License"; color: Theme.ink; font-size: 36px; font-weight: 800; }
+        Text { y: 60px; text: "Free and open source under GPL-3.0."; color: Theme.muted; font-size: 19px; } }
+    if step == 2: Rectangle { x: 260px; y: 120px;
+        Text { text: "Choose your layout"; color: Theme.ink; font-size: 36px; font-weight: 800; }
+        for name[i] in ["Borno Phonetic", "Avro Phonetic", "Khipro", "Jatiya", "Provat"]: Rectangle {
+            y: 70px + i * 72px; width: 520px; height: 60px; border-radius: 14px; background: Theme.card;
+            border-width: i == 1 ? 2px : 1px; border-color: i == 1 ? Theme.accent : Theme.line;
+            Text { x: 20px; text: name; color: Theme.ink; font-size: 19px; font-weight: 700; vertical-alignment: center; } } }
+    if step == 3: Rectangle { x: 260px; y: 120px;
+        Text { text: "Why choose Suborno?"; color: Theme.ink; font-size: 36px; font-weight: 800; }
+        for feat[i] in ["Easy typing - Bangla from English letters", "Smart suggestions and auto-correction", "Works in every app - Word, Browser, Facebook"]: Rectangle {
+            y: 70px + i * 104px; width: 540px; height: 88px; border-radius: 16px; background: Theme.card;
+            border-width: 1px; border-color: Theme.line;
+            Rectangle { x: 18px; y: 18px; width: 52px; height: 52px; border-radius: 26px; background: Theme.accent;
+                Text { text: "OK"; color: white; font-size: 15px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
+            Text { x: 90px; text: feat; color: Theme.ink; font-size: 17px; font-weight: 700; vertical-alignment: center; } } }
+    if step == 4: Rectangle { x: 260px; y: 120px;
+        Text { text: "Installing..."; color: Theme.ink; font-size: 36px; font-weight: 800; }
+        Text { y: 56px; text: "Please wait a moment."; color: Theme.muted; font-size: 18px; }
+        Rectangle { y: 120px; width: 540px; height: 34px; border-radius: 17px; background: #cdeede;
+            Rectangle { width: 540px * progress; height: 34px; border-radius: 17px; background: Theme.accent;
+                animate width { duration: 400ms; easing: ease-in-out; } } }
+        Text { y: 172px; text: "Installing - " + round(progress * 100) + "%"; color: Theme.ink; font-size: 19px; font-weight: 800; }
+        for task[i] in ["Copying program files", "Adding Bangla dictionary", "Setting up keyboard"]: Text {
+            y: 224px + i * 44px; text: (progress * 3 > i ? "[done]  " : "[...]  ") + task;
+            color: Theme.ink; font-size: 17px; } }
+    if step == 5: Rectangle { x: 260px; y: 140px;
+        Rectangle { x: 180px; width: 140px; height: 140px; border-radius: 70px; background: Theme.accent;
+            Text { text: "OK"; color: white; font-size: 44px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
+        Text { y: 180px; text: "Done! Suborno is ready."; color: Theme.ink; font-size: 32px; font-weight: 800; } }
+    if step == 6: Rectangle { x: 260px; y: 120px;
+        Text { text: "Update available"; color: Theme.ink; font-size: 36px; font-weight: 800; }
+        Text { y: 60px; text: "A new version is ready to install."; color: Theme.muted; font-size: 19px; } }
+    if step == 7: Rectangle { x: 260px; y: 120px;
+        Text { text: "You are up to date"; color: Theme.ink; font-size: 36px; font-weight: 800; }
+        Text { y: 60px; text: "You are using the latest version."; color: Theme.muted; font-size: 19px; } }
+    if step == 8: Rectangle { x: 260px; y: 120px;
+        Text { text: "Uninstall Suborno"; color: Theme.ink; font-size: 36px; font-weight: 800; }
+        Text { y: 60px; text: "Your settings will be kept for reinstall."; color: Theme.muted; font-size: 19px; } }
+
+    Btn { x: 260px; y: parent.height - 84px; width: 160px; label: "Back"; clicked => { if (step > 0) { step -= 1; } back(); } }
+    Btn { x: parent.width - 220px; y: parent.height - 84px; width: 180px; label: step == 5 ? "Start" : "Next"; primary: true;
+          clicked => { if (step < 8) { step += 1; } next(); } }
+}

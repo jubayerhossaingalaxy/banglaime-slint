@@ -1,0 +1,16 @@
+// Mint theme (default) + variants. Solid colors only, no glass.
+export global Theme {
+    in-out property <int> variant: 0; // 0 mint-green 1 orange 2 purple 3 pink 4 blue 5 teal
+    out property <color> bg: #d6f5e8;
+    out property <color> panel: #ebfcf4;
+    out property <color> card: #ffffff;
+    out property <color> field: #f0faf5;
+    out property <color> line: #bee1d2;
+    out property <color> ink: #103c2d;
+    out property <color> muted: #5a8273;
+    out property <color> accent: variant == 1 ? #f06024 : variant == 2 ? #7c3aed : variant == 3 ? #e2136e : variant == 4 ? #0270c7 : variant == 5 ? #009696 : #00875a;
+    out property <color> on-accent: #ffffff;
+    out property <color> bkash: #e2136e;
+    out property <color> nagad: #f06024;
+    out property <color> rocket: #dc2828;
+}

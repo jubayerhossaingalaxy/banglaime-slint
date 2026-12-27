@@ -1,0 +1,24 @@
+import { Theme } from "theme.slint";
+// Floating Top Bar pill. Candidate window stays Win32 in-process in the
+// TSF DLL; this Slint version is the design reference / settings preview.
+export component TopBar inherits Window {
+    title: "Suborno Top Bar";
+    width: 520px; height: 64px;
+    background: transparent;
+    in-out property <int> layout: 0;
+    callback layout-changed(int);
+    Rectangle {
+        border-radius: 32px; background: Theme.card;
+        border-width: 1px; border-color: Theme.line;
+        Rectangle { x: 14px; y: 14px; width: 36px; height: 36px; border-radius: 18px; background: Theme.accent;
+            Text { text: "S"; color: white; font-size: 19px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
+        for name[i] in ["Borno", "Avro", "Khipro", "Jatiya", "Provat"]: Rectangle {
+            x: 62px + i * 72px; y: 12px; width: 68px; height: 40px; border-radius: 20px;
+            background: layout == i ? Theme.accent : transparent;
+            animate background { duration: 160ms; }
+            Text { text: name; color: layout == i ? white : Theme.ink; font-size: 15px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+            TouchArea { clicked => { layout = i; layout-changed(i); } }
+        }
+        Text { x: 436px; y: 20px; text: "EN | BN"; color: Theme.muted; font-size: 14px; font-weight: 700; }
+    }
+}

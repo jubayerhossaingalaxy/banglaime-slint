@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="appIconClip">
+      <rect x="28" y="28" width="456" height="456" rx="108" ry="108" />
+    </clipPath>
+    <clipPath id="circleClip">
+      <circle cx="256" cy="256" r="172" />
+    </clipPath>
+    <clipPath id="leftHalf">
+      <rect x="0" y="0" width="256" height="512" />
+    </clipPath>
+    <clipPath id="rightHalf">
+      <rect x="256" y="0" width="256" height="512" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#appIconClip)">
+
+    <rect x="0" y="0" width="512" height="512" fill="#F4F5F6" />
+
+
+    <circle cx="256" cy="256" r="204" fill="none" stroke="#E51A22" stroke-width="5" clip-path="url(#leftHalf)" />
+    <circle cx="256" cy="256" r="204" fill="none" stroke="#006A4E" stroke-width="5" clip-path="url(#rightHalf)" />
+
+
+    <circle cx="256" cy="256" r="188" fill="none" stroke="#FFFFFF" stroke-width="26" />
+
+
+    <g clip-path="url(#circleClip)">
+      <rect x="0" y="0" width="256" height="512" fill="#E51A22" />
+      <rect x="256" y="0" width="256" height="512" fill="#006A4E" />
+    </g>
+
+
+    <text x="256" y="328" text-anchor="middle" fill="#FFFFFF" font-family="&#39;Noto Sans Bengali&#39;, &#39;Hind Siliguri&#39;, &#39;Kalpurush&#39;, &#39;SolaimanLipi&#39;, sans-serif" font-size="230" font-weight="900">স</text>
+  </g>
+</svg>

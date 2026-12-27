@@ -1,0 +1,66 @@
+Suborno — End User Licence Agreement (EULA)
+Copyright © 2026 Jubayer Hossain. All rights reserved.
+
+1. Licence to use
+You may install and use Suborno on your Windows computer for typing
+Bangla and English. This agreement gives you permission to use the
+software; it does not transfer ownership of Suborno or its name,
+logo, or artwork.
+
+2. Your typing stays yours
+Suborno works offline. What you type is not sent to the developer.
+Learnt words and settings stay on your computer unless you export
+or share them yourself.
+
+3. Premium features and donations
+Some features may be offered as premium in the future. Donations
+through bKash, Nagad, or Rocket are voluntary and do not change
+this licence.
+
+4. Third-party components
+Suborno includes third-party components and fonts that remain under
+their own licences. Their notices are kept in the installation
+folder and must not be removed.
+
+5. No warranty
+Suborno is provided "as is", without warranty of any kind. The
+developer is not liable for any loss or damage arising from its
+use, to the extent permitted by law.
+
+6. Acceptance
+By selecting "I accept the agreement" and continuing, you agree to
+the terms above. If you do not agree, please cancel the setup.
+
+----------------------------------------------------------------
+
+সুবর্ণ — ব্যবহারকারীর লাইসেন্স চুক্তি (EULA)
+কপিরাইট © ২০২৬ Jubayer Hossain। সর্বস্বত্ব সংরক্ষিত।
+
+১. ব্যবহারের অনুমতি
+আপনি আপনার Windows কম্পিউটারে বাংলা ও English লেখার জন্য সুবর্ণ
+বসিয়ে ব্যবহার করতে পারবেন। এই চুক্তি আপনাকে সফটওয়্যারটি ব্যবহারের
+অনুমতি দেয়; সুবর্ণ, এর নাম, logo বা artwork-এর মালিকানা হস্তান্তর
+করে না।
+
+২. আপনার লেখা আপনারই
+সুবর্ণ অফলাইনে কাজ করে। আপনি যা লেখেন তা developer-এর কাছে
+পাঠানো হয় না। শেখা শব্দ ও settings আপনার কম্পিউটারেই থাকে,
+আপনি নিজে export বা share না করলে নয়।
+
+৩. Premium feature ও দান
+ভবিষ্যতে কিছু feature premium হিসেবে দেওয়া হতে পারে। bKash,
+Nagad বা Rocket-এ দান সম্পূর্ণ ঐচ্ছিক এবং এই লাইসেন্স বদলায় না।
+
+৪. তৃতীয় পক্ষের অংশ
+সুবর্ণে তৃতীয় পক্ষের component ও font আছে, সেগুলো তাদের নিজস্ব
+লাইসেন্সের অধীনেই থাকে। সেগুলোর notice বসানোর folder-এ থাকে এবং
+সরানো যাবে না।
+
+৫. কোনো warranty নেই
+সুবর্ণ "যেমন আছে" তেমনই দেওয়া হয়, কোনো ধরনের warranty ছাড়া।
+আইনে যতটা অনুমোদিত, এর ব্যবহারে কোনো ক্ষতির জন্য developer
+দায়ী থাকবেন না।
+
+৬. সম্মতি
+"I accept the agreement" বেছে এগিয়ে গেলে আপনি উপরের শর্তে রাজি
+হলেন। রাজি না হলে অনুগ্রহ করে setup বাতিল করুন।

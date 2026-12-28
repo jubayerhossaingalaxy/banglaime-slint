@@ -53,3 +53,34 @@ Show welcome (installer window), Update now (status), learnt-words
 view/clear, Guide PDF, Facebook. Installer Next/Back navigate, layout cards
 select, license agreement gates Next, Installing progress animates to
 Complete. TopBar chips select + persist, EN/BN toggles, Set opens Settings.
+
+## Production notes (2026-12-28 hardening)
+
+- **Real settings**: on Windows the Rust host loads/saves through the
+  actual Suborno SettingsStore registry (`HKCU\Software\Suborno`):
+  all 36 DWORD fields + `EnabledLayouts`, the `SettingsRevision`
+  seqlock protocol (odd begin, fields, even end), the
+  `Local\SubornoIME_SettingsStoreWriter` named mutex, and the
+  `SubornoIME_SettingsChanged` broadcast + watcher-window delivery, so
+  Save changes live keyboard behaviour in open apps. Unmapped fields
+  (typing style, topbar position, enabled layouts, ...) are preserved
+  by read-merge-write. `ClampSettings` rules are mirrored in Rust.
+- **Autostart**: Start with Windows writes/removes the per-user Run
+  value `SubornoIME` and sets `AutoStartConfigured`, matching the host.
+- **Learnt data**: real files `learnt_words.tsv` / `learnt_choices.tsv`
+  under `%APPDATA%\Suborno`; clearing bumps
+  `LearntWordsClearRevision` / `LearntChoicesRevision`.
+- **Donate QR**: real QR image encoding `01736943501`
+  (`ui/donate-qr.png`), same number as the Win32 Donate page.
+- **Update check**: real GitHub latest-release query for
+  `jubayerhossaindev/banglaime` (same endpoint as the host), compared
+  against version 0.1.0; offline is reported honestly.
+- **Quality gates**: `cargo fmt`, `cargo clippy --all-targets --
+  -D warnings` (Linux and Windows targets), `cargo test --release`.
+- **Deliverables**: `SubornoSlintUi-Setup.exe` (NSIS, per-user) and
+  `SubornoSlintUi-Windows-Portable.zip`. Unsigned: SmartScreen shows
+  "More info -> Run anyway" until a signing certificate exists.
+- **Still needs a real Windows test**: TSF registration/typing in
+  apps, tray/autostart on login, SmartScreen, DPI scaling. The Slint
+  candidate window is a design preview; the in-process candidate
+  remains the Win32 TSF one.

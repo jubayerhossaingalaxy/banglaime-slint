@@ -128,7 +128,7 @@ export component SettingsWindow inherits Window {
             Text { x: 28px; y: 20px; text: "Top Bar"; color: Theme.ink; font-size: 24px; font-weight: 800; }
             CompactRow { x: 28px; y: 64px; width: 574px; title: "Show Top Bar"; on <=> show-topbar; }
             CompactRow { x: 28px; y: 112px; width: 574px; title: "Dim when idle"; on <=> dim-idle; }
-            SliderRow { x: 28px; y: 168px; width: 574px; height: 72px; title: "Dimmed opacity (%)"; subtitle: "How visible when dimmed"; value <=> dim-opacity; lo: 20; hi: 100; unit: "%"; }
+            SliderRow { x: 28px; y: 168px; width: 574px; height: 72px; title: "Dimmed opacity (%)"; subtitle: "How visible when dimmed"; value <=> dim-opacity; lo: 70; hi: 100; unit: "%"; }
             SliderRow { x: 28px; y: 252px; width: 574px; height: 72px; title: "Dim after (seconds)"; subtitle: "Idle time before dimming"; value <=> dim-seconds; lo: 2; hi: 60; unit: "s"; }
             CompactRow { x: 28px; y: 336px; width: 574px; title: "Remember Top Bar position"; on <=> remember-topbar-pos; }
             SliderRow { x: 28px; y: 392px; width: 574px; height: 72px; title: "On-screen keyboard size:"; subtitle: "How large the keyboard is"; value <=> osk-size; lo: 75; hi: 150; unit: "%"; }
@@ -139,7 +139,7 @@ export component SettingsWindow inherits Window {
         if tab == 3: Rectangle {
             Text { x: 28px; y: 20px; text: lang == 0 ? "Typing" : "টাইপিং"; color: Theme.ink; font-size: 24px; font-weight: 800; }
             Text { x: 28px; y: 68px; text: "Layout shortcut:"; color: Theme.ink; font-size: 16px; font-weight: 700; }
-            Dropdown { x: 220px; y: 56px; width: 200px; options: ["F10", "F9", "Ctrl+Space", "Alt+Shift"]; selected <=> shortcut; }
+            Dropdown { x: 220px; y: 56px; width: 200px; options: ["F1", "F2", "F3", "F4", "F10", "F12", "Ctrl+Space", "Alt+Shift", "Win+Space", "Ctrl+Alt+B"]; selected <=> shortcut; }
             CompactRow { x: 28px; y: 122px; width: 574px; title: "Disable encoding shortcut"; on <=> disable-encoding; }
             CompactRow { x: 28px; y: 170px; width: 574px; title: "Bangla digits on numpad"; on <=> bangla-digits; }
             CompactRow { x: 28px; y: 218px; width: 574px; title: "Set language bn_BD in Bangla layout"; on <=> set-language; }
@@ -155,7 +155,7 @@ export component SettingsWindow inherits Window {
             ActionRow { x: 28px; y: 64px; width: 574px; title: "Report a problem"; subtitle: "Copy report or open email app"; action: "Copy report"; clicked => { action("copy-report"); } }
             ActionRow { x: 28px; y: 156px; width: 574px; title: "Contact"; subtitle: "jubayerhossainbook@gmail.com"; action: "Open email"; clicked => { action("open-email"); } }
             InfoRow { x: 28px; y: 248px; width: 574px; title: "Privacy"; subtitle: "Offline. Your typing stays on your PC."; }
-            InfoRow { x: 28px; y: 340px; width: 574px; title: "About Suborno"; subtitle: "Version 1.0.0 - My language, my right"; }
+            InfoRow { x: 28px; y: 340px; width: 574px; title: "About Suborno"; subtitle: "Version 0.1.0 - My language, my right"; }
             Btn { x: 28px; y: 444px; width: 200px; label: "Open Guide PDF"; primary: true; clicked => { action("guide-pdf"); } }
             Btn { x: 244px; y: 444px; width: 200px; label: "Facebook"; clicked => { action("facebook"); } }
         }
@@ -167,9 +167,7 @@ export component SettingsWindow inherits Window {
                 changed(i) => { status = ["bKash", "Nagad", "Rocket"][i] + " selected"; } }
             Rectangle { x: 28px; y: 172px; width: 220px; height: 220px; border-radius: 16px; background: white;
                 border-width: 4px; border-color: donate-method == 0 ? Theme.bkash : donate-method == 1 ? Theme.nagad : Theme.rocket;
-                Text { text: ["bKash QR", "Nagad QR", "Rocket QR"][donate-method];
-                       color: donate-method == 0 ? Theme.bkash : donate-method == 1 ? Theme.nagad : Theme.rocket;
-                       font-size: 30px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
+                Image { x: 10px; y: 10px; width: 200px; height: 200px; source: @image-url("donate-qr.png"); image-fit: contain; } }
             Text { x: 276px; y: 190px; text: ["bKash number", "Nagad number", "Rocket number"][donate-method]; color: Theme.muted; font-size: 15px; }
             Text { x: 276px; y: 218px; text: "01736943501"; color: Theme.ink; font-size: 26px; font-weight: 800; }
             Btn { x: 276px; y: 268px; width: 180px; label: "Copy number"; primary: true; clicked => { action("copy-number"); } }

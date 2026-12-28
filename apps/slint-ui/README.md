@@ -39,3 +39,17 @@ its compiler/runtime from source via FetchContent, pinned v1.9.2).
 ## Licence note
 Suborno is GPL-3.0; Slint's GPLv3 option is compatible. Decide the
 Slint licence path before any non-GPL distribution.
+
+## Functional build (v0.2.0)
+Every control works: sidebar tabs switch pages; toggles flip; dropdowns open
+an option list; sliders click/drag; segmented controls select (EN|BN switches
+labels, Donate switches method/colour, Theme Light/Dark/Green recolours live).
+Save persists all settings to `%APPDATA%\Suborno\settings.json`
+(`~/.config/suborno/settings.json` on Linux, `SUBORNO_CONFIG_DIR` override);
+Cancel reverts to the saved snapshot; Reset all restores defaults.
+Buttons do real actions: Export/Import (file dialog), Copy number/report
+(clipboard), Open email (mailto), Taskbar settings (ms-settings:taskbar),
+Show welcome (installer window), Update now (status), learnt-words
+view/clear, Guide PDF, Facebook. Installer Next/Back navigate, layout cards
+select, license agreement gates Next, Installing progress animates to
+Complete. TopBar chips select + persist, EN/BN toggles, Set opens Settings.

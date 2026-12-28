@@ -1,22 +1,34 @@
 import { Theme } from "theme.slint";
-import { Btn, Motifs } from "components.slint";
+import { Btn, Motifs, Toggle } from "components.slint";
 
 // Installer: Welcome, License, Layout, Features, Installing, Complete,
-// Update, Up to date, Uninstall. Sidebar steps, mint theme, motifs in
-// background corners only, per-step fade/slide + animated progress.
+// Update, Up to date, Uninstall. Next/Back navigate, layout cards select,
+// license must be agreed, installing progress animates to Complete.
 export component InstallerWindow inherits Window {
     title: "Suborno Setup";
     width: 860px; height: 720px;
     background: Theme.bg;
     in-out property <int> step: 0;
-    in-out property <float> progress: 0.72;
+    in-out property <float> progress: 0;
+    in-out property <int> layout: 1;
+    in-out property <bool> agree: false;
+    in-out property <string> status: "";
     callback next();
     callback back();
     callback cancel();
+    callback finish();
+
+    Timer {
+        interval: 110ms;
+        running: step == 4 && progress < 1;
+        triggered => {
+            progress = min(1, progress + 0.035);
+            if (progress >= 1) { step = 5; status = "Installation complete"; }
+        }
+    }
 
     Motifs { width: 100%; height: 100%; }
 
-    // Sidebar
     Rectangle { x: 0; y: 0; width: 220px; height: 100%; background: Theme.accent;
         Text { x: 32px; y: 44px; text: "Suborno"; color: white; font-size: 32px; font-weight: 800; }
         Text { x: 32px; y: 88px; text: "Bangla Keyboard"; color: #ffffffcc; font-size: 15px; }
@@ -28,21 +40,25 @@ export component InstallerWindow inherits Window {
         }
     }
 
-    // Step content (fade via opacity animation on step change in host)
     if step == 0: Rectangle { x: 260px; y: 120px;
         Text { text: "Welcome to Suborno"; color: Theme.ink; font-size: 36px; font-weight: 800; }
         Text { y: 60px; text: "Type Bangla easily, in every app."; color: Theme.muted; font-size: 19px; }
         Text { y: 120px; text: "Version 1.0.0  -  Windows 10 / 11"; color: Theme.accent; font-size: 17px; font-weight: 700; } }
     if step == 1: Rectangle { x: 260px; y: 120px;
         Text { text: "License"; color: Theme.ink; font-size: 36px; font-weight: 800; }
-        Text { y: 60px; text: "Free and open source under GPL-3.0."; color: Theme.muted; font-size: 19px; } }
-    if step == 2: Rectangle { x: 260px; y: 120px;
+        Text { y: 60px; text: "Free and open source under GPL-3.0."; color: Theme.muted; font-size: 19px; }
+        Toggle { y: 140px; on <=> agree; toggled(v) => { status = v ? "License agreed" : "Please agree to continue"; } }
+        Text { x: 64px; y: 144px; text: "I agree to the GPL-3.0 license"; color: Theme.ink; font-size: 17px; } }
+    if step == 2: Rectangle { x: 260px; y: 100px;
         Text { text: "Choose your layout"; color: Theme.ink; font-size: 36px; font-weight: 800; }
         for name[i] in ["Borno Phonetic", "Avro Phonetic", "Khipro", "Jatiya", "Provat"]: Rectangle {
             y: 70px + i * 72px; width: 520px; height: 60px; border-radius: 14px; background: Theme.card;
-            border-width: i == 1 ? 2px : 1px; border-color: i == 1 ? Theme.accent : Theme.line;
-            Text { x: 20px; text: name; color: Theme.ink; font-size: 19px; font-weight: 700; vertical-alignment: center; } } }
-    if step == 3: Rectangle { x: 260px; y: 120px;
+            border-width: layout == i ? 3px : 1px; border-color: layout == i ? Theme.accent : Theme.line;
+            Text { x: 20px; text: name; color: Theme.ink; font-size: 19px; font-weight: 700; vertical-alignment: center; }
+            if layout == i: Text { x: 460px; text: "OK"; color: Theme.accent; font-size: 16px; font-weight: 800; vertical-alignment: center; }
+            TouchArea { clicked => { layout = i; status = "Layout: " + name; } }
+        } }
+    if step == 3: Rectangle { x: 260px; y: 100px;
         Text { text: "Why choose Suborno?"; color: Theme.ink; font-size: 36px; font-weight: 800; }
         for feat[i] in ["Easy typing - Bangla from English letters", "Smart suggestions and auto-correction", "Works in every app - Word, Browser, Facebook"]: Rectangle {
             y: 70px + i * 104px; width: 540px; height: 88px; border-radius: 16px; background: Theme.card;
@@ -53,9 +69,9 @@ export component InstallerWindow inherits Window {
     if step == 4: Rectangle { x: 260px; y: 120px;
         Text { text: "Installing..."; color: Theme.ink; font-size: 36px; font-weight: 800; }
         Text { y: 56px; text: "Please wait a moment."; color: Theme.muted; font-size: 18px; }
-        Rectangle { y: 120px; width: 540px; height: 34px; border-radius: 17px; background: #cdeede;
+        Rectangle { y: 120px; width: 540px; height: 34px; border-radius: 17px; background: Theme.accent-soft;
             Rectangle { width: 540px * progress; height: 34px; border-radius: 17px; background: Theme.accent;
-                animate width { duration: 400ms; easing: ease-in-out; } } }
+                animate width { duration: 110ms; easing: linear; } } }
         Text { y: 172px; text: "Installing - " + round(progress * 100) + "%"; color: Theme.ink; font-size: 19px; font-weight: 800; }
         for task[i] in ["Copying program files", "Adding Bangla dictionary", "Setting up keyboard"]: Text {
             y: 224px + i * 44px; text: (progress * 3 > i ? "[done]  " : "[...]  ") + task;
@@ -74,7 +90,17 @@ export component InstallerWindow inherits Window {
         Text { text: "Uninstall Suborno"; color: Theme.ink; font-size: 36px; font-weight: 800; }
         Text { y: 60px; text: "Your settings will be kept for reinstall."; color: Theme.muted; font-size: 19px; } }
 
-    Btn { x: 260px; y: parent.height - 84px; width: 160px; label: "Back"; clicked => { if (step > 0) { step -= 1; } back(); } }
-    Btn { x: parent.width - 220px; y: parent.height - 84px; width: 180px; label: step == 5 ? "Start" : "Next"; primary: true;
-          clicked => { if (step < 8) { step += 1; } next(); } }
+    Text { x: 260px; y: parent.height - 118px; width: 540px; text: status; color: Theme.accent; font-size: 15px; font-weight: 700; overflow: elide; }
+    Btn { x: 260px; y: parent.height - 84px; width: 120px; label: "Cancel"; clicked => { cancel(); } }
+    Btn { x: 396px; y: parent.height - 84px; width: 120px; label: "Back"; enabled: step > 0 && step < 6;
+          clicked => { if (step > 0) { step -= 1; } back(); } }
+    Btn { x: parent.width - 220px; y: parent.height - 84px; width: 180px;
+          label: step == 5 ? "Start" : step == 8 ? "Uninstall" : "Next"; primary: true;
+          enabled: !(step == 1 && !agree) && step != 4;
+          clicked => {
+              if (step == 5 || step == 7) { finish(); }
+              else if (step == 8) { status = "Uninstall is handled by Windows Settings > Apps"; }
+              else if (step == 3) { progress = 0; step = 4; next(); }
+              else if (step < 8) { step += 1; next(); }
+          } }
 }

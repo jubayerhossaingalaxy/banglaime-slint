@@ -18,75 +18,67 @@ export component Toggle inherits Rectangle {
 export component Btn inherits Rectangle {
     in property <string> label;
     in property <bool> primary: false;
+    in property <bool> enabled: true;
     callback clicked;
     height: 44px; border-radius: 10px;
-    background: primary ? Theme.accent : Theme.card;
+    background: !enabled ? Theme.line : ta.pressed ? (primary ? Theme.ink : Theme.accent-soft) : primary ? Theme.accent : Theme.card;
     border-width: 1px; border-color: Theme.line;
+    opacity: enabled ? 1 : 0.55;
     Text { text: label; color: primary ? Theme.on-accent : Theme.ink; font-size: 15px; font-weight: primary ? 700 : 400; horizontal-alignment: center; vertical-alignment: center; }
-    TouchArea { clicked => { clicked(); } }
-}
-
-export component Field inherits Rectangle {
-    in property <string> value;
-    in property <bool> dropdown: false;
-    height: 48px; border-radius: 10px;
-    background: Theme.field; border-width: 1px; border-color: Theme.line;
-    Text { x: 16px; text: value; color: Theme.muted; font-size: 16px; vertical-alignment: center; }
-    if dropdown: Text { x: parent.width - 28px; text: "v"; color: Theme.muted; vertical-alignment: center; }
+    ta := TouchArea { enabled: enabled; clicked => { clicked(); } }
 }
 
 export component Row inherits Rectangle {
     in property <string> title;
     in property <string> subtitle;
     in-out property <bool> on: true;
+    callback toggled(bool);
     height: 84px; border-radius: 16px; background: Theme.card;
     border-width: 1px; border-color: Theme.line;
     Text { x: 20px; y: 16px; text: title; color: Theme.ink; font-size: 18px; font-weight: 700; }
     Text { x: 20px; y: 46px; text: subtitle; color: Theme.muted; font-size: 14px; }
-    Toggle { x: parent.width - 76px; y: 28px; on <=> on; }
+    Toggle { x: parent.width - 76px; y: 28px; on <=> on; toggled(v) => { toggled(v); } }
 }
 
 // Background motifs: corners only, faint, never under text.
 export component Motifs inherits Rectangle {
-    // Shapla (water lily) bottom-right corner
     for dx in [-36px, -18px, 0px, 18px, 36px]: Rectangle {
         x: parent.width - 90px + dx; y: parent.height - 52px;
         width: 24px; height: 36px; border-radius: 12px;
         border-width: 2px; border-color: #e2136e55; background: transparent;
     }
-    // Doyel (magpie robin) bottom-left corner
     Rectangle { x: 24px; y: parent.height - 48px; width: 48px; height: 28px; border-radius: 14px; border-width: 2px; border-color: #103c2d44; background: transparent; }
     Rectangle { x: 16px; y: parent.height - 14px; width: 80px; height: 3px; background: #00875a55; }
-    // Flag top-right corner
     Rectangle { x: parent.width - 64px; y: 14px; width: 44px; height: 28px; border-radius: 4px; background: #006a4e33;
         Rectangle { x: 14px; y: 7px; width: 15px; height: 15px; border-radius: 8px; background: #f42a4166; }
     }
-    // Nabanna paddy bottom strip
     for i in 4: Rectangle { x: parent.width - 190px + i * 18px; y: parent.height - 46px; width: 3px; height: 40px; background: #f5b73166; }
-    // Boishakh sun top-left of content area
     Rectangle { x: parent.width - 120px; y: 56px; width: 34px; height: 34px; border-radius: 17px; background: #f5b73144; }
 }
 
-// Slider for numeric values (opacity, seconds, candidate count)
+// Slider: click or drag the track/thumb.
 export component SliderRow inherits Rectangle {
     in property <string> title;
     in property <string> subtitle;
     in-out property <float> value: 50;
-    in property <float> min: 0;
-    in property <float> max: 100;
+    in property <float> lo: 0;
+    in property <float> hi: 100;
     in property <string> unit: "%";
+    callback changed(float);
     height: 84px; border-radius: 16px; background: Theme.card; border-width: 1px; border-color: Theme.line;
     Text { x: 20px; y: 14px; text: title; color: Theme.ink; font-size: 18px; font-weight: 700; }
     Text { x: 20px; y: 44px; text: subtitle; color: Theme.muted; font-size: 14px; }
-    Rectangle { x: parent.width - 252px; y: 38px; width: 160px; height: 8px; border-radius: 4px; background: Theme.line;
-        Rectangle { width: parent.width * (value - min) / (max - min); height: 100%; border-radius: 4px; background: Theme.accent; }
-        Rectangle { x: parent.width * (value - min) / (max - min) - 11px; y: -7px; width: 22px; height: 22px; border-radius: 11px; background: Theme.accent; border-width: 2px; border-color: white; }
-        TouchArea { clicked => { value = min + (max - min) * self.mouse-x / self.width; } }
+    Rectangle { x: parent.width - 252px; y: 34px; width: 160px; height: 16px; border-radius: 8px; background: Theme.line;
+        Rectangle { width: parent.width * (value - lo) / (hi - lo); height: 100%; border-radius: 8px; background: Theme.accent; }
+        Rectangle { x: parent.width * (value - lo) / (hi - lo) - 11px; y: -3px; width: 22px; height: 22px; border-radius: 11px; background: Theme.accent; border-width: 2px; border-color: white; }
+        TouchArea {
+            clicked => { value = lo + (hi - lo) * max(0, min(1, self.mouse-x / self.width)); changed(value); }
+            moved => { if (self.pressed) { value = lo + (hi - lo) * max(0, min(1, self.mouse-x / self.width)); changed(value); } }
+        }
     }
     Text { x: parent.width - 78px; y: 28px; text: round(value) + unit; color: Theme.ink; font-size: 17px; font-weight: 700; }
 }
 
-// Row with an action button (not a toggle)
 export component ActionRow inherits Rectangle {
     in property <string> title;
     in property <string> subtitle;
@@ -98,7 +90,6 @@ export component ActionRow inherits Rectangle {
     Btn { x: parent.width - 176px; y: 20px; width: 156px; label: action; clicked => { clicked(); } }
 }
 
-// Info row: text only, no control
 export component InfoRow inherits Rectangle {
     in property <string> title;
     in property <string> subtitle;
@@ -107,10 +98,10 @@ export component InfoRow inherits Rectangle {
     Text { x: 20px; y: 46px; text: subtitle; color: Theme.muted; font-size: 14px; }
 }
 
-// Segmented radio control (EN|BN, Donate methods, direction)
 export component Segmented inherits Rectangle {
     in property <[string]> options;
     in-out property <int> selected: 0;
+    callback changed(int);
     height: 48px; border-radius: 12px; background: Theme.field; border-width: 1px; border-color: Theme.line;
     for opt[i] in options: Rectangle {
         x: 4px + i * (parent.width - 8px) / options.length; y: 4px;
@@ -118,21 +109,38 @@ export component Segmented inherits Rectangle {
         background: selected == i ? Theme.accent : transparent;
         animate background { duration: 150ms; }
         Text { text: opt; color: selected == i ? white : Theme.ink; font-size: 16px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
-        TouchArea { clicked => { selected = i; } }
+        TouchArea { clicked => { selected = i; changed(i); } }
     }
 }
 
-// Dropdown field: click cycles options
+// Dropdown: click opens a real option list popup; click an option to select.
 export component Dropdown inherits Rectangle {
     in property <[string]> options;
     in-out property <int> selected: 0;
+    callback changed(int);
     height: 48px; border-radius: 10px; background: Theme.field; border-width: 1px; border-color: Theme.line;
     Text { x: 16px; text: options[selected]; color: Theme.ink; font-size: 16px; vertical-alignment: center; }
     Text { x: parent.width - 28px; text: "v"; color: Theme.muted; vertical-alignment: center; }
-    TouchArea { clicked => { selected = mod(selected + 1, options.length); } }
+    TouchArea { clicked => { popup.show(); } }
+    popup := PopupWindow {
+        x: 0; y: parent.height + 4px;
+        width: parent.width; height: options.length * 42px + 8px;
+        close-policy: PopupClosePolicy.close-on-click-outside;
+        Rectangle {
+            background: Theme.card; border-radius: 12px;
+            border-width: 1px; border-color: Theme.line;
+            drop-shadow-blur: 16px; drop-shadow-color: #00000033;
+            for opt[i] in options: Rectangle {
+                x: 4px; y: 4px + i * 42px; width: parent.width - 8px; height: 40px; border-radius: 8px;
+                background: selected == i ? Theme.accent-soft : transparent;
+                Text { x: 12px; text: opt; color: selected == i ? Theme.accent : Theme.ink; font-size: 16px; font-weight: selected == i ? 700 : 400; vertical-alignment: center; }
+                if selected == i: Text { x: parent.width - 30px; text: "OK"; color: Theme.accent; font-size: 13px; font-weight: 800; vertical-alignment: center; }
+                TouchArea { clicked => { selected = i; changed(i); popup.close(); } }
+            }
+        }
+    }
 }
 
-// Text input field
 export component TextField inherits Rectangle {
     in property <string> placeholder;
     in-out property <string> value;
@@ -141,11 +149,11 @@ export component TextField inherits Rectangle {
     if value == "": Text { x: 16px; text: placeholder; color: Theme.muted; font-size: 16px; vertical-alignment: center; }
 }
 
-// Compact toggle row for long option lists
 export component CompactRow inherits Rectangle {
     in property <string> title;
     in-out property <bool> on: true;
+    callback toggled(bool);
     height: 46px;
     Text { x: 4px; text: title; color: Theme.ink; font-size: 16px; vertical-alignment: center; }
-    Toggle { x: parent.width - 56px; y: 9px; on <=> on; }
+    Toggle { x: parent.width - 56px; y: 9px; on <=> on; toggled(v) => { toggled(v); } }
 }

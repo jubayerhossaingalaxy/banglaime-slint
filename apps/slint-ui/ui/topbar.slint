@@ -1,12 +1,13 @@
 import { Theme } from "theme.slint";
-// Floating Top Bar pill. Candidate window stays Win32 in-process in the
-// TSF DLL; this Slint version is the design reference / settings preview.
+// Floating Top Bar pill: layout chips select, EN|BN toggles, gear opens Settings.
 export component TopBar inherits Window {
     title: "Suborno Top Bar";
-    width: 520px; height: 64px;
+    width: 560px; height: 64px;
     background: transparent;
-    in-out property <int> layout: 0;
+    in-out property <int> layout: 1;
+    in-out property <int> lang: 0;
     callback layout-changed(int);
+    callback open-settings();
     Rectangle {
         border-radius: 32px; background: Theme.card;
         border-width: 1px; border-color: Theme.line;
@@ -19,6 +20,11 @@ export component TopBar inherits Window {
             Text { text: name; color: layout == i ? white : Theme.ink; font-size: 15px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
             TouchArea { clicked => { layout = i; layout-changed(i); } }
         }
-        Text { x: 436px; y: 20px; text: "EN | BN"; color: Theme.muted; font-size: 14px; font-weight: 700; }
+        Rectangle { x: 428px; y: 12px; width: 64px; height: 40px; border-radius: 20px; background: Theme.field; border-width: 1px; border-color: Theme.line;
+            Text { text: lang == 0 ? "EN" : "BN"; color: Theme.accent; font-size: 15px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+            TouchArea { clicked => { lang = lang == 0 ? 1 : 0; } } }
+        Rectangle { x: 500px; y: 12px; width: 44px; height: 40px; border-radius: 20px; background: Theme.field; border-width: 1px; border-color: Theme.line;
+            Text { text: "Set"; color: Theme.ink; font-size: 13px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+            TouchArea { clicked => { open-settings(); } } }
     }
 }

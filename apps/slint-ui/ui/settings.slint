@@ -1,29 +1,75 @@
 import { Theme } from "theme.slint";
-import { Toggle, Btn, Field, Row, Motifs, SliderRow, ActionRow, InfoRow, Segmented, Dropdown, TextField, CompactRow } from "components.slint";
+import { Toggle, Btn, Row, Motifs, SliderRow, ActionRow, InfoRow, Segmented, Dropdown, CompactRow } from "components.slint";
 
+// Fully functional Settings: every control is bound to a window property;
+// Rust loads/saves them to the config file and handles button actions.
 export component SettingsWindow inherits Window {
     title: "Suborno Settings";
     width: 860px; height: 780px;
     background: Theme.bg;
+
     in-out property <int> tab: 0;
+    in-out property <int> lang: 0; // 0 EN 1 BN
+    in-out property <string> status: "";
+    // General
+    in-out property <bool> remember-layout: true;
+    in-out property <bool> start-with-windows: true;
+    in-out property <int> start-as: 0;
+    in-out property <int> default-layout: 0;
+    in-out property <int> same-layout: 0;
+    in-out property <bool> hide-taskbar: false;
+    in-out property <string> update-text: "Suborno is up to date (0.1.0)";
+    // Appearance
+    in-out property <int> direction: 1;
+    in-out property <float> suggestions: 3;
+    in-out property <bool> show-suggestions: true;
+    in-out property <bool> next-word: true;
+    in-out property <bool> word-suggestions: true;
+    in-out property <bool> autocorrect: true;
+    in-out property <bool> fixed-height: false;
+    in-out property <bool> bangla-font: true;
+    in-out property <bool> smooth-animation: true;
+    in-out property <bool> large-text: false;
+    // Top Bar
+    in-out property <bool> show-topbar: true;
+    in-out property <bool> dim-idle: true;
+    in-out property <float> dim-opacity: 70;
+    in-out property <float> dim-seconds: 10;
+    in-out property <bool> remember-topbar-pos: true;
+    in-out property <float> osk-size: 100;
+    in-out property <bool> follow-mouse: true;
+    in-out property <bool> reduce-animation: false;
+    // Typing
+    in-out property <int> shortcut: 0;
+    in-out property <bool> disable-encoding: false;
+    in-out property <bool> bangla-digits: true;
+    in-out property <bool> set-language: true;
+    in-out property <bool> ignore-caps: false;
+    in-out property <bool> number-keys: true;
+    // Donate
+    in-out property <int> donate-method: 0;
+
     callback save();
     callback cancel();
-    callback setting-changed(string, bool);
+    callback action(string);
 
     Motifs { width: 100%; height: 100%; }
 
     // Header
     Rectangle { x: 32px; y: 28px; width: 36px; height: 36px; border-radius: 18px; background: Theme.accent;
         Text { text: "S"; color: white; font-size: 20px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
-    Text { x: 80px; y: 32px; text: "Suborno Settings"; color: Theme.ink; font-size: 26px; font-weight: 800; }
-    Segmented { x: parent.width - 170px; y: 24px; width: 140px; options: ["EN", "BN"]; }
+    Text { x: 80px; y: 32px; text: lang == 0 ? "Suborno Settings" : "সুবর্ণ সেটিংস"; color: Theme.ink; font-size: 26px; font-weight: 800; }
+    Segmented { x: parent.width - 170px; y: 24px; width: 140px; options: ["EN", "BN"]; selected <=> lang;
+        changed(i) => { status = i == 0 ? "Language: English" : "ভাষা: বাংলা"; } }
 
-    // Sidebar (labels centred, like the original)
-    for name[i] in ["General", "Appearance", "Top Bar", "Typing", "Help", "Donate"]: Rectangle {
+    // Sidebar tabs (click switches page)
+    for i in 6: Rectangle {
         x: 28px; y: 96px + i * 58px; width: 150px; height: 48px; border-radius: 12px;
         background: tab == i ? Theme.accent : transparent;
         animate background { duration: 160ms; }
-        Text { text: name; color: tab == i ? white : Theme.ink; font-size: 18px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+        Text { text: lang == 0 ? ["General", "Appearance", "Top Bar", "Typing", "Help", "Donate"][i]
+                                : ["সাধারণ", "চেহারা", "টপ বার", "টাইপিং", "সাহায্য", "দান"][i];
+               color: tab == i ? white : Theme.ink; font-size: 18px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
         TouchArea { clicked => { tab = i; } }
     }
 
@@ -34,95 +80,106 @@ export component SettingsWindow inherits Window {
 
         // ---- General (faithful to the reference screenshot) ----
         if tab == 0: Rectangle {
-            Text { x: 28px; y: 24px; text: "Behaviour"; color: Theme.ink; font-size: 21px; font-weight: 800; }
-            Toggle { x: 28px; y: 60px; on: true; toggled(v) => { setting-changed("remember-layout", v); } }
-            Text { x: 92px; y: 64px; text: "Remember last layout"; color: Theme.ink; font-size: 17px; }
-            Toggle { x: 330px; y: 60px; on: true; toggled(v) => { setting-changed("start-with-windows", v); } }
-            Text { x: 394px; y: 64px; text: "Start with Windows"; color: Theme.ink; font-size: 17px; }
-            Text { x: 28px; y: 116px; text: "Start as:"; color: Theme.ink; font-size: 17px; font-weight: 700; }
-            Text { x: 330px; y: 116px; text: "Default layout:"; color: Theme.ink; font-size: 17px; font-weight: 700; }
-            Dropdown { x: 28px; y: 144px; width: 272px; options: ["English", "Bangla"]; }
-            Dropdown { x: 330px; y: 144px; width: 272px; options: ["Avro Phonetic", "Borno Phonetic", "Khipro", "Jatiya", "Provat"]; }
-            Text { x: 28px; y: 216px; text: "Same layout everywhere:"; color: Theme.ink; font-size: 17px; font-weight: 700; }
-            Dropdown { x: 28px; y: 244px; width: 340px; options: ["Same everywhere", "Per app"]; }
-            Toggle { x: 28px; y: 320px; on: false; toggled(v) => { setting-changed("hide-taskbar-indicator", v); } }
+            Text { x: 28px; y: 24px; text: lang == 0 ? "Behaviour" : "আচরণ"; color: Theme.ink; font-size: 21px; font-weight: 800; }
+            Toggle { x: 28px; y: 60px; on <=> remember-layout; }
+            Text { x: 92px; y: 64px; text: lang == 0 ? "Remember last layout" : "শেষ layout মনে রাখুন"; color: Theme.ink; font-size: 17px; }
+            Toggle { x: 330px; y: 60px; on <=> start-with-windows; }
+            Text { x: 394px; y: 64px; text: lang == 0 ? "Start with Windows" : "Windows-এর সঙ্গে শুরু"; color: Theme.ink; font-size: 17px; }
+            Text { x: 28px; y: 116px; text: lang == 0 ? "Start as:" : "শুরু হবে:"; color: Theme.ink; font-size: 17px; font-weight: 700; }
+            Text { x: 330px; y: 116px; text: lang == 0 ? "Default layout:" : "Default layout:"; color: Theme.ink; font-size: 17px; font-weight: 700; }
+            Dropdown { x: 28px; y: 144px; width: 272px; options: ["English", "Bangla", "Last state"]; selected <=> start-as; }
+            Dropdown { x: 330px; y: 144px; width: 272px; options: ["Avro Phonetic", "Borno Phonetic", "Khipro", "Jatiya", "Provat"]; selected <=> default-layout; }
+            Text { x: 28px; y: 216px; text: lang == 0 ? "Same layout everywhere:" : "সব জায়গায় এক layout:"; color: Theme.ink; font-size: 17px; font-weight: 700; }
+            Dropdown { x: 28px; y: 244px; width: 340px; options: ["Same everywhere", "Per app"]; selected <=> same-layout; }
+            Toggle { x: 28px; y: 320px; on <=> hide-taskbar; }
             Text { x: 92px; y: 324px; text: "Hide taskbar indicator (ENG/BN)"; color: Theme.ink; font-size: 16px; }
-            Btn { x: 442px; y: 312px; width: 160px; label: "Taskbar settings"; }
+            Btn { x: 442px; y: 312px; width: 160px; label: "Taskbar settings"; clicked => { action("taskbar-settings"); } }
             Text { x: 28px; y: 368px; text: "Warning: this affects every language indicator;"; color: Theme.muted; font-size: 14px; }
             Text { x: 28px; y: 390px; text: "sign out/in may be needed."; color: Theme.muted; font-size: 14px; }
-            Btn { x: 28px; y: 428px; width: 136px; label: "Show welcome"; }
-            Btn { x: 176px; y: 428px; width: 120px; label: "Reset all"; }
-            Btn { x: 308px; y: 428px; width: 120px; label: "Export"; }
-            Btn { x: 440px; y: 428px; width: 120px; label: "Import"; }
-            Rectangle { x: 28px; y: 492px; width: 574px; height: 64px; border-radius: 14px; background: #dcf5eb;
-                Text { x: 20px; y: 20px; text: "Suborno is up to date (0.1.0)"; color: Theme.accent; font-size: 16px; font-weight: 700; }
-                Btn { x: 430px; y: 12px; width: 124px; height: 40px; label: "Update now"; primary: true; } }
+            Btn { x: 28px; y: 428px; width: 136px; label: lang == 0 ? "Show welcome" : "স্বাগতম দেখান"; clicked => { action("show-welcome"); } }
+            Btn { x: 176px; y: 428px; width: 120px; label: lang == 0 ? "Reset all" : "সব reset"; clicked => { action("reset-all"); } }
+            Btn { x: 308px; y: 428px; width: 120px; label: "Export"; clicked => { action("export"); } }
+            Btn { x: 440px; y: 428px; width: 120px; label: "Import"; clicked => { action("import"); } }
+            Rectangle { x: 28px; y: 492px; width: 574px; height: 64px; border-radius: 14px; background: Theme.accent-soft;
+                Text { x: 20px; y: 20px; text: update-text; color: Theme.accent; font-size: 16px; font-weight: 700; }
+                Btn { x: 430px; y: 12px; width: 124px; height: 40px; label: "Update now"; primary: true; clicked => { action("update-now"); } } }
         }
 
-        // ---- Other tabs: same card language, rows with subtitles ----
+        // ---- Appearance ----
         if tab == 1: Rectangle {
-            Text { x: 28px; y: 20px; text: "Appearance"; color: Theme.ink; font-size: 24px; font-weight: 800; }
+            Text { x: 28px; y: 20px; text: lang == 0 ? "Appearance" : "চেহারা"; color: Theme.ink; font-size: 24px; font-weight: 800; }
             Text { x: 28px; y: 58px; text: "Theme:"; color: Theme.ink; font-size: 16px; font-weight: 700; }
-            Segmented { x: 120px; y: 48px; width: 330px; options: ["Light", "Dark", "Green"]; selected: 1; }
+            Segmented { x: 120px; y: 48px; width: 330px; options: ["Light", "Dark", "Green"]; selected <=> Theme.mode;
+                changed(i) => { status = "Theme: " + ["Light", "Dark", "Green"][i]; } }
             Text { x: 28px; y: 112px; text: "Suggestion direction:"; color: Theme.ink; font-size: 16px; font-weight: 700; }
-            Segmented { x: 240px; y: 102px; width: 300px; options: ["Horizontal", "Vertical"]; selected: 1; }
-            SliderRow { x: 28px; y: 162px; width: 574px; height: 64px; title: "Suggestions:"; subtitle: "How many to show at once"; value: 3; min: 1; max: 9; unit: ""; }
-            CompactRow { x: 28px; y: 240px; width: 574px; title: "Show suggestion words"; }
-            CompactRow { x: 28px; y: 288px; width: 574px; title: "Next-word suggestions"; }
-            CompactRow { x: 28px; y: 336px; width: 574px; title: "Word suggestions"; }
-            CompactRow { x: 28px; y: 384px; width: 574px; title: "Fix spelling (autocorrect)"; }
-            CompactRow { x: 28px; y: 432px; width: 574px; title: "Fixed height"; on: false; }
-            CompactRow { x: 28px; y: 480px; width: 574px; title: "Windows Bangla font"; }
-            CompactRow { x: 28px; y: 528px; width: 280px; title: "Smooth animation"; }
-            CompactRow { x: 322px; y: 528px; width: 280px; title: "Large text"; on: false; }
+            Segmented { x: 240px; y: 102px; width: 300px; options: ["Horizontal", "Vertical"]; selected <=> direction; }
+            SliderRow { x: 28px; y: 162px; width: 574px; height: 64px; title: "Suggestions:"; subtitle: "How many to show at once"; value <=> suggestions; lo: 1; hi: 9; unit: ""; }
+            CompactRow { x: 28px; y: 240px; width: 574px; title: "Show suggestion words"; on <=> show-suggestions; }
+            CompactRow { x: 28px; y: 288px; width: 574px; title: "Next-word suggestions"; on <=> next-word; }
+            CompactRow { x: 28px; y: 336px; width: 574px; title: "Word suggestions"; on <=> word-suggestions; }
+            CompactRow { x: 28px; y: 384px; width: 574px; title: "Fix spelling (autocorrect)"; on <=> autocorrect; }
+            CompactRow { x: 28px; y: 432px; width: 574px; title: "Fixed height"; on <=> fixed-height; }
+            CompactRow { x: 28px; y: 480px; width: 574px; title: "Windows Bangla font"; on <=> bangla-font; }
+            CompactRow { x: 28px; y: 528px; width: 280px; title: "Smooth animation"; on <=> smooth-animation; }
+            CompactRow { x: 322px; y: 528px; width: 280px; title: "Large text"; on <=> large-text; }
         }
+        // ---- Top Bar ----
         if tab == 2: Rectangle {
             Text { x: 28px; y: 20px; text: "Top Bar"; color: Theme.ink; font-size: 24px; font-weight: 800; }
-            CompactRow { x: 28px; y: 64px; width: 574px; title: "Show Top Bar"; }
-            CompactRow { x: 28px; y: 112px; width: 574px; title: "Dim when idle"; }
-            SliderRow { x: 28px; y: 168px; width: 574px; height: 72px; title: "Dimmed opacity (%)"; subtitle: "How visible when dimmed"; value: 70; min: 20; max: 100; unit: "%"; }
-            SliderRow { x: 28px; y: 252px; width: 574px; height: 72px; title: "Dim after (seconds)"; subtitle: "Idle time before dimming"; value: 10; min: 2; max: 60; unit: "s"; }
-            CompactRow { x: 28px; y: 336px; width: 574px; title: "Remember Top Bar position"; }
-            SliderRow { x: 28px; y: 392px; width: 574px; height: 72px; title: "On-screen keyboard size:"; subtitle: "How large the keyboard is"; value: 100; min: 75; max: 150; unit: "%"; }
-            CompactRow { x: 28px; y: 476px; width: 574px; title: "Follow mouse when no caret"; }
-            CompactRow { x: 28px; y: 524px; width: 574px; title: "Reduce animation"; on: false; }
+            CompactRow { x: 28px; y: 64px; width: 574px; title: "Show Top Bar"; on <=> show-topbar; }
+            CompactRow { x: 28px; y: 112px; width: 574px; title: "Dim when idle"; on <=> dim-idle; }
+            SliderRow { x: 28px; y: 168px; width: 574px; height: 72px; title: "Dimmed opacity (%)"; subtitle: "How visible when dimmed"; value <=> dim-opacity; lo: 20; hi: 100; unit: "%"; }
+            SliderRow { x: 28px; y: 252px; width: 574px; height: 72px; title: "Dim after (seconds)"; subtitle: "Idle time before dimming"; value <=> dim-seconds; lo: 2; hi: 60; unit: "s"; }
+            CompactRow { x: 28px; y: 336px; width: 574px; title: "Remember Top Bar position"; on <=> remember-topbar-pos; }
+            SliderRow { x: 28px; y: 392px; width: 574px; height: 72px; title: "On-screen keyboard size:"; subtitle: "How large the keyboard is"; value <=> osk-size; lo: 75; hi: 150; unit: "%"; }
+            CompactRow { x: 28px; y: 476px; width: 574px; title: "Follow mouse when no caret"; on <=> follow-mouse; }
+            CompactRow { x: 28px; y: 524px; width: 574px; title: "Reduce animation"; on <=> reduce-animation; }
         }
+        // ---- Typing ----
         if tab == 3: Rectangle {
-            Text { x: 28px; y: 20px; text: "Typing"; color: Theme.ink; font-size: 24px; font-weight: 800; }
+            Text { x: 28px; y: 20px; text: lang == 0 ? "Typing" : "টাইপিং"; color: Theme.ink; font-size: 24px; font-weight: 800; }
             Text { x: 28px; y: 68px; text: "Layout shortcut:"; color: Theme.ink; font-size: 16px; font-weight: 700; }
-            Dropdown { x: 220px; y: 56px; width: 200px; options: ["F10", "F9", "Ctrl+Space", "Alt+Shift"]; }
-            CompactRow { x: 28px; y: 122px; width: 574px; title: "Disable encoding shortcut"; on: false; }
-            CompactRow { x: 28px; y: 170px; width: 574px; title: "Bangla digits on numpad"; }
-            CompactRow { x: 28px; y: 218px; width: 574px; title: "Set language bn_BD in Bangla layout"; }
-            CompactRow { x: 28px; y: 266px; width: 574px; title: "Ignore Caps Lock in Bangla"; on: false; }
-            CompactRow { x: 28px; y: 314px; width: 574px; title: "Select suggestions with number keys"; }
-            Btn { x: 28px; y: 380px; width: 200px; label: "View learnt words"; }
-            Btn { x: 244px; y: 380px; width: 200px; label: "Clear learnt words"; }
-            Btn { x: 28px; y: 440px; width: 240px; label: "Clear suggestion choices"; }
+            Dropdown { x: 220px; y: 56px; width: 200px; options: ["F10", "F9", "Ctrl+Space", "Alt+Shift"]; selected <=> shortcut; }
+            CompactRow { x: 28px; y: 122px; width: 574px; title: "Disable encoding shortcut"; on <=> disable-encoding; }
+            CompactRow { x: 28px; y: 170px; width: 574px; title: "Bangla digits on numpad"; on <=> bangla-digits; }
+            CompactRow { x: 28px; y: 218px; width: 574px; title: "Set language bn_BD in Bangla layout"; on <=> set-language; }
+            CompactRow { x: 28px; y: 266px; width: 574px; title: "Ignore Caps Lock in Bangla"; on <=> ignore-caps; }
+            CompactRow { x: 28px; y: 314px; width: 574px; title: "Select suggestions with number keys"; on <=> number-keys; }
+            Btn { x: 28px; y: 380px; width: 200px; label: "View learnt words"; clicked => { action("view-learnt"); } }
+            Btn { x: 244px; y: 380px; width: 200px; label: "Clear learnt words"; clicked => { action("clear-learnt"); } }
+            Btn { x: 28px; y: 440px; width: 240px; label: "Clear suggestion choices"; clicked => { action("clear-choices"); } }
         }
+        // ---- Help ----
         if tab == 4: Rectangle {
-            Text { x: 28px; y: 20px; text: "Help"; color: Theme.ink; font-size: 24px; font-weight: 800; }
-            ActionRow { x: 28px; y: 64px; width: 574px; title: "Report a problem"; subtitle: "Copy report or open email app"; action: "Copy report"; }
-            ActionRow { x: 28px; y: 156px; width: 574px; title: "Contact"; subtitle: "jubayerhossainbook@gmail.com"; action: "Open email"; }
+            Text { x: 28px; y: 20px; text: lang == 0 ? "Help" : "সাহায্য"; color: Theme.ink; font-size: 24px; font-weight: 800; }
+            ActionRow { x: 28px; y: 64px; width: 574px; title: "Report a problem"; subtitle: "Copy report or open email app"; action: "Copy report"; clicked => { action("copy-report"); } }
+            ActionRow { x: 28px; y: 156px; width: 574px; title: "Contact"; subtitle: "jubayerhossainbook@gmail.com"; action: "Open email"; clicked => { action("open-email"); } }
             InfoRow { x: 28px; y: 248px; width: 574px; title: "Privacy"; subtitle: "Offline. Your typing stays on your PC."; }
             InfoRow { x: 28px; y: 340px; width: 574px; title: "About Suborno"; subtitle: "Version 1.0.0 - My language, my right"; }
-            Btn { x: 28px; y: 444px; width: 200px; label: "Open Guide PDF"; primary: true; }
-            Btn { x: 244px; y: 444px; width: 200px; label: "Facebook"; }
+            Btn { x: 28px; y: 444px; width: 200px; label: "Open Guide PDF"; primary: true; clicked => { action("guide-pdf"); } }
+            Btn { x: 244px; y: 444px; width: 200px; label: "Facebook"; clicked => { action("facebook"); } }
         }
+        // ---- Donate ----
         if tab == 5: Rectangle {
-            Text { x: 28px; y: 20px; text: "Donate"; color: Theme.ink; font-size: 24px; font-weight: 800; }
+            Text { x: 28px; y: 20px; text: lang == 0 ? "Donate" : "দান"; color: Theme.ink; font-size: 24px; font-weight: 800; }
             Text { x: 28px; y: 58px; text: "Your small support helps Suborno go a long way."; color: Theme.muted; font-size: 15px; }
-            Segmented { x: 28px; y: 96px; width: 480px; options: ["bKash", "Nagad", "Rocket"]; }
-            Rectangle { x: 28px; y: 172px; width: 220px; height: 220px; border-radius: 16px; background: white; border-width: 1px; border-color: Theme.line;
-                Text { text: "QR"; color: black; font-size: 44px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
-            Text { x: 276px; y: 190px; text: "Mobile number"; color: Theme.muted; font-size: 15px; }
+            Segmented { x: 28px; y: 96px; width: 480px; options: ["bKash", "Nagad", "Rocket"]; selected <=> donate-method;
+                changed(i) => { status = ["bKash", "Nagad", "Rocket"][i] + " selected"; } }
+            Rectangle { x: 28px; y: 172px; width: 220px; height: 220px; border-radius: 16px; background: white;
+                border-width: 4px; border-color: donate-method == 0 ? Theme.bkash : donate-method == 1 ? Theme.nagad : Theme.rocket;
+                Text { text: ["bKash QR", "Nagad QR", "Rocket QR"][donate-method];
+                       color: donate-method == 0 ? Theme.bkash : donate-method == 1 ? Theme.nagad : Theme.rocket;
+                       font-size: 30px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
+            Text { x: 276px; y: 190px; text: ["bKash number", "Nagad number", "Rocket number"][donate-method]; color: Theme.muted; font-size: 15px; }
             Text { x: 276px; y: 218px; text: "01736943501"; color: Theme.ink; font-size: 26px; font-weight: 800; }
-            Btn { x: 276px; y: 268px; width: 180px; label: "Copy number"; primary: true; }
+            Btn { x: 276px; y: 268px; width: 180px; label: "Copy number"; primary: true; clicked => { action("copy-number"); } }
             Text { x: 276px; y: 340px; text: "1. Choose  2. Copy the number  3. Send money"; color: Theme.muted; font-size: 15px; }
             Text { x: 28px; y: 420px; text: "Thank you sincerely for your generosity."; color: Theme.accent; font-size: 16px; font-weight: 700; }
         }
     }
 
-    Btn { x: parent.width - 252px; y: parent.height - 72px; width: 112px; label: "Save"; primary: true; clicked => { save(); } }
-    Btn { x: parent.width - 128px; y: parent.height - 72px; width: 112px; label: "Cancel"; clicked => { cancel(); } }
+    // Status feedback + Save/Cancel
+    Text { x: 32px; y: parent.height - 58px; width: 520px; text: status; color: Theme.accent; font-size: 15px; font-weight: 700; overflow: elide; }
+    Btn { x: parent.width - 252px; y: parent.height - 72px; width: 112px; label: lang == 0 ? "Save" : "সংরক্ষণ"; primary: true; clicked => { save(); } }
+    Btn { x: parent.width - 128px; y: parent.height - 72px; width: 112px; label: lang == 0 ? "Cancel" : "বাতিল"; clicked => { cancel(); } }
 }

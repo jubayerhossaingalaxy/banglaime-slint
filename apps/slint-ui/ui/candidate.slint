@@ -1,20 +1,30 @@
 import { Theme } from "theme.slint";
-// Candidate window design reference. Production candidate stays native
-// Win32 inside the TSF DLL (in-process in every app); palette/radius
-// here are the tokens it should follow. Stable position, no flicker.
+// Candidate window: click or press 1-6 to select.
 export component CandidateWindow inherits Window {
     title: "Candidates";
     width: 360px; height: 264px;
     background: Theme.card;
     in property <[string]> candidates: ["ami", "amar", "amake", "amader", "ami-i", "amra"];
     in-out property <int> selected: 0;
-    Rectangle { border-radius: 16px; border-width: 1px; border-color: Theme.line; background: Theme.card;
-        for word[i] in candidates: Rectangle {
-            x: 12px; y: 12px + i * 40px; width: 336px; height: 38px; border-radius: 10px;
-            background: selected == i ? #dcf5eb : transparent;
-            Text { x: 14px; text: (i + 1) + ".  " + word; color: selected == i ? Theme.accent : Theme.ink;
-                   font-size: 18px; font-weight: selected == i ? 800 : 400; vertical-alignment: center; }
-            TouchArea { clicked => { selected = i; } }
+    callback chosen(int);
+    forward-focus: fs;
+    fs := FocusScope {
+        key-pressed(event) => {
+            if (event.text >= "1" && event.text <= "6") {
+                selected = event.text == "1" ? 0 : event.text == "2" ? 1 : event.text == "3" ? 2 : event.text == "4" ? 3 : event.text == "5" ? 4 : 5;
+                chosen(selected);
+                return accept;
+            }
+            return reject;
+        }
+        Rectangle { border-radius: 16px; border-width: 1px; border-color: Theme.line; background: Theme.card;
+            for word[i] in candidates: Rectangle {
+                x: 12px; y: 12px + i * 40px; width: 336px; height: 38px; border-radius: 10px;
+                background: selected == i ? Theme.accent-soft : transparent;
+                Text { x: 14px; text: (i + 1) + ".  " + word; color: selected == i ? Theme.accent : Theme.ink;
+                       font-size: 18px; font-weight: selected == i ? 800 : 400; vertical-alignment: center; }
+                TouchArea { clicked => { selected = i; chosen(i); } }
+            }
         }
     }
 }

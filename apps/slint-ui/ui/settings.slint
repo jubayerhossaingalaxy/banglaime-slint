@@ -1,5 +1,5 @@
 import { Theme } from "theme.slint";
-import { Toggle, Btn, Field, Row, Motifs } from "components.slint";
+import { Toggle, Btn, Field, Row, Motifs, SliderRow, ActionRow, InfoRow, Segmented, Dropdown, TextField, CompactRow } from "components.slint";
 
 export component SettingsWindow inherits Window {
     title: "Suborno Settings";
@@ -16,11 +16,10 @@ export component SettingsWindow inherits Window {
     Rectangle { x: 32px; y: 28px; width: 36px; height: 36px; border-radius: 18px; background: Theme.accent;
         Text { text: "S"; color: white; font-size: 20px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
     Text { x: 80px; y: 32px; text: "Suborno Settings"; color: Theme.ink; font-size: 26px; font-weight: 800; }
-    Rectangle { x: parent.width - 150px; y: 28px; width: 92px; height: 38px; border-radius: 8px; background: Theme.field; border-width: 1px; border-color: Theme.line;
-        Text { text: "EN | BN"; color: Theme.ink; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; } }
+    Segmented { x: parent.width - 170px; y: 24px; width: 140px; options: ["EN", "BN"]; }
 
     // Sidebar (labels centred, like the original)
-    for name[i] in ["General", "Appearance", "Top Bar", "Typing", "Help", "Donate", "About", "Privacy", "Bug Report"]: Rectangle {
+    for name[i] in ["General", "Appearance", "Top Bar", "Typing", "Help", "Donate"]: Rectangle {
         x: 28px; y: 96px + i * 58px; width: 150px; height: 48px; border-radius: 12px;
         background: tab == i ? Theme.accent : transparent;
         animate background { duration: 160ms; }
@@ -42,10 +41,10 @@ export component SettingsWindow inherits Window {
             Text { x: 394px; y: 64px; text: "Start with Windows"; color: Theme.ink; font-size: 17px; }
             Text { x: 28px; y: 116px; text: "Start as:"; color: Theme.ink; font-size: 17px; font-weight: 700; }
             Text { x: 330px; y: 116px; text: "Default layout:"; color: Theme.ink; font-size: 17px; font-weight: 700; }
-            Field { x: 28px; y: 144px; width: 272px; value: "English"; dropdown: true; }
-            Field { x: 330px; y: 144px; width: 272px; value: "Avro Phonetic"; dropdown: true; }
+            Dropdown { x: 28px; y: 144px; width: 272px; options: ["English", "Bangla"]; }
+            Dropdown { x: 330px; y: 144px; width: 272px; options: ["Avro Phonetic", "Borno Phonetic", "Khipro", "Jatiya", "Provat"]; }
             Text { x: 28px; y: 216px; text: "Same layout everywhere:"; color: Theme.ink; font-size: 17px; font-weight: 700; }
-            Field { x: 28px; y: 244px; width: 340px; value: "Same everywhere"; }
+            Dropdown { x: 28px; y: 244px; width: 340px; options: ["Same everywhere", "Per app"]; }
             Toggle { x: 28px; y: 320px; on: false; toggled(v) => { setting-changed("hide-taskbar-indicator", v); } }
             Text { x: 92px; y: 324px; text: "Hide taskbar indicator (ENG/BN)"; color: Theme.ink; font-size: 16px; }
             Btn { x: 442px; y: 312px; width: 160px; label: "Taskbar settings"; }
@@ -62,66 +61,65 @@ export component SettingsWindow inherits Window {
 
         // ---- Other tabs: same card language, rows with subtitles ----
         if tab == 1: Rectangle {
-            Text { x: 28px; y: 24px; text: "Appearance"; color: Theme.ink; font-size: 24px; font-weight: 800; }
-            Text { x: 28px; y: 62px; text: "Theme colour"; color: Theme.muted; font-size: 15px; }
-            for c[i] in [#00875a, #f06024, #7c3aed, #e2136e, #0270c7, #009696]: Rectangle {
-                x: 28px + i * 92px; y: 92px; width: 80px; height: 64px; border-radius: 14px; background: c;
-                border-width: Theme.variant == i ? 3px : 0px; border-color: Theme.ink;
-                TouchArea { clicked => { Theme.variant = i; } }
-            }
-            Row { x: 28px; y: 188px; width: 574px; title: "Motif background"; subtitle: "Doyel, shapla, flag in the corners"; }
-            Row { x: 28px; y: 288px; width: 574px; title: "Animation"; subtitle: "Smooth fade and slide, no overlap"; }
-            Row { x: 28px; y: 388px; width: 574px; title: "Dark sidebar"; subtitle: "Deep green sidebar"; on: false; }
+            Text { x: 28px; y: 20px; text: "Appearance"; color: Theme.ink; font-size: 24px; font-weight: 800; }
+            Text { x: 28px; y: 58px; text: "Theme:"; color: Theme.ink; font-size: 16px; font-weight: 700; }
+            Segmented { x: 120px; y: 48px; width: 330px; options: ["Light", "Dark", "Green"]; selected: 1; }
+            Text { x: 28px; y: 112px; text: "Suggestion direction:"; color: Theme.ink; font-size: 16px; font-weight: 700; }
+            Segmented { x: 240px; y: 102px; width: 300px; options: ["Horizontal", "Vertical"]; selected: 1; }
+            SliderRow { x: 28px; y: 162px; width: 574px; height: 64px; title: "Suggestions:"; subtitle: "How many to show at once"; value: 3; min: 1; max: 9; unit: ""; }
+            CompactRow { x: 28px; y: 240px; width: 574px; title: "Show suggestion words"; }
+            CompactRow { x: 28px; y: 288px; width: 574px; title: "Next-word suggestions"; }
+            CompactRow { x: 28px; y: 336px; width: 574px; title: "Word suggestions"; }
+            CompactRow { x: 28px; y: 384px; width: 574px; title: "Fix spelling (autocorrect)"; }
+            CompactRow { x: 28px; y: 432px; width: 574px; title: "Fixed height"; on: false; }
+            CompactRow { x: 28px; y: 480px; width: 574px; title: "Windows Bangla font"; }
+            CompactRow { x: 28px; y: 528px; width: 280px; title: "Smooth animation"; }
+            CompactRow { x: 322px; y: 528px; width: 280px; title: "Large text"; on: false; }
         }
         if tab == 2: Rectangle {
-            Text { x: 28px; y: 24px; text: "Top Bar"; color: Theme.ink; font-size: 24px; font-weight: 800; }
-            Row { x: 28px; y: 76px; width: 574px; title: "Show Top Bar"; subtitle: "Floating pill at the top"; }
-            Row { x: 28px; y: 176px; width: 574px; title: "Dim when idle"; subtitle: "Fade after a few seconds"; }
-            Row { x: 28px; y: 276px; width: 574px; title: "Always on top"; subtitle: "Stay above other windows"; }
+            Text { x: 28px; y: 20px; text: "Top Bar"; color: Theme.ink; font-size: 24px; font-weight: 800; }
+            CompactRow { x: 28px; y: 64px; width: 574px; title: "Show Top Bar"; }
+            CompactRow { x: 28px; y: 112px; width: 574px; title: "Dim when idle"; }
+            SliderRow { x: 28px; y: 168px; width: 574px; height: 72px; title: "Dimmed opacity (%)"; subtitle: "How visible when dimmed"; value: 70; min: 20; max: 100; unit: "%"; }
+            SliderRow { x: 28px; y: 252px; width: 574px; height: 72px; title: "Dim after (seconds)"; subtitle: "Idle time before dimming"; value: 10; min: 2; max: 60; unit: "s"; }
+            CompactRow { x: 28px; y: 336px; width: 574px; title: "Remember Top Bar position"; }
+            SliderRow { x: 28px; y: 392px; width: 574px; height: 72px; title: "On-screen keyboard size:"; subtitle: "How large the keyboard is"; value: 100; min: 75; max: 150; unit: "%"; }
+            CompactRow { x: 28px; y: 476px; width: 574px; title: "Follow mouse when no caret"; }
+            CompactRow { x: 28px; y: 524px; width: 574px; title: "Reduce animation"; on: false; }
         }
         if tab == 3: Rectangle {
-            Text { x: 28px; y: 24px; text: "Typing"; color: Theme.ink; font-size: 24px; font-weight: 800; }
-            Row { x: 28px; y: 76px; width: 574px; title: "Show suggestions"; subtitle: "Candidate window while typing"; }
-            Row { x: 28px; y: 176px; width: 574px; title: "Auto-correction"; subtitle: "Fix common mistakes"; }
-            Row { x: 28px; y: 276px; width: 574px; title: "Learn new words"; subtitle: "Stored on this PC only"; }
+            Text { x: 28px; y: 20px; text: "Typing"; color: Theme.ink; font-size: 24px; font-weight: 800; }
+            Text { x: 28px; y: 68px; text: "Layout shortcut:"; color: Theme.ink; font-size: 16px; font-weight: 700; }
+            Dropdown { x: 220px; y: 56px; width: 200px; options: ["F10", "F9", "Ctrl+Space", "Alt+Shift"]; }
+            CompactRow { x: 28px; y: 122px; width: 574px; title: "Disable encoding shortcut"; on: false; }
+            CompactRow { x: 28px; y: 170px; width: 574px; title: "Bangla digits on numpad"; }
+            CompactRow { x: 28px; y: 218px; width: 574px; title: "Set language bn_BD in Bangla layout"; }
+            CompactRow { x: 28px; y: 266px; width: 574px; title: "Ignore Caps Lock in Bangla"; on: false; }
+            CompactRow { x: 28px; y: 314px; width: 574px; title: "Select suggestions with number keys"; }
+            Btn { x: 28px; y: 380px; width: 200px; label: "View learnt words"; }
+            Btn { x: 244px; y: 380px; width: 200px; label: "Clear learnt words"; }
+            Btn { x: 28px; y: 440px; width: 240px; label: "Clear suggestion choices"; }
         }
         if tab == 4: Rectangle {
-            Text { x: 28px; y: 24px; text: "Help"; color: Theme.ink; font-size: 24px; font-weight: 800; }
-            Row { x: 28px; y: 76px; width: 574px; title: "Keyboard shortcuts"; subtitle: "All shortcuts in one place"; }
-            Row { x: 28px; y: 176px; width: 574px; title: "Layout guide"; subtitle: "Borno, Avro, Khipro, Jatiya, Provat"; }
-            Row { x: 28px; y: 276px; width: 574px; title: "Contact"; subtitle: "Email the developer"; }
+            Text { x: 28px; y: 20px; text: "Help"; color: Theme.ink; font-size: 24px; font-weight: 800; }
+            ActionRow { x: 28px; y: 64px; width: 574px; title: "Report a problem"; subtitle: "Copy report or open email app"; action: "Copy report"; }
+            ActionRow { x: 28px; y: 156px; width: 574px; title: "Contact"; subtitle: "jubayerhossainbook@gmail.com"; action: "Open email"; }
+            InfoRow { x: 28px; y: 248px; width: 574px; title: "Privacy"; subtitle: "Offline. Your typing stays on your PC."; }
+            InfoRow { x: 28px; y: 340px; width: 574px; title: "About Suborno"; subtitle: "Version 1.0.0 - My language, my right"; }
+            Btn { x: 28px; y: 444px; width: 200px; label: "Open Guide PDF"; primary: true; }
+            Btn { x: 244px; y: 444px; width: 200px; label: "Facebook"; }
         }
         if tab == 5: Rectangle {
-            Text { x: 28px; y: 24px; text: "Donate"; color: Theme.ink; font-size: 24px; font-weight: 800; }
-            Text { x: 28px; y: 62px; text: "Your small support helps Suborno go a long way."; color: Theme.muted; font-size: 15px; }
-            Rectangle { x: 28px; y: 104px; width: 150px; height: 52px; border-radius: 12px; background: Theme.bkash;
-                Text { text: "bKash"; color: white; font-size: 18px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
-            Rectangle { x: 194px; y: 104px; width: 150px; height: 52px; border-radius: 12px; background: Theme.nagad;
-                Text { text: "Nagad"; color: white; font-size: 18px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
-            Rectangle { x: 360px; y: 104px; width: 150px; height: 52px; border-radius: 12px; background: Theme.rocket;
-                Text { text: "Rocket"; color: white; font-size: 18px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
-            Rectangle { x: 28px; y: 188px; width: 220px; height: 220px; border-radius: 16px; background: white; border-width: 1px; border-color: Theme.line;
+            Text { x: 28px; y: 20px; text: "Donate"; color: Theme.ink; font-size: 24px; font-weight: 800; }
+            Text { x: 28px; y: 58px; text: "Your small support helps Suborno go a long way."; color: Theme.muted; font-size: 15px; }
+            Segmented { x: 28px; y: 96px; width: 480px; options: ["bKash", "Nagad", "Rocket"]; }
+            Rectangle { x: 28px; y: 172px; width: 220px; height: 220px; border-radius: 16px; background: white; border-width: 1px; border-color: Theme.line;
                 Text { text: "QR"; color: black; font-size: 44px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } }
-            Text { x: 276px; y: 220px; text: "Thank you!"; color: Theme.accent; font-size: 24px; font-weight: 800; }
-            Text { x: 276px; y: 258px; text: "Tap a method to copy the number."; color: Theme.muted; font-size: 15px; }
-        }
-        if tab == 6: Rectangle {
-            Text { x: 28px; y: 24px; text: "About"; color: Theme.ink; font-size: 24px; font-weight: 800; }
-            Row { x: 28px; y: 76px; width: 574px; title: "Suborno"; subtitle: "Version 1.0.0"; }
-            Row { x: 28px; y: 176px; width: 574px; title: "My language, my right"; subtitle: "My writing, my strength"; }
-            Row { x: 28px; y: 276px; width: 574px; title: "Made in Bangladesh"; subtitle: "Free and open source (GPL-3.0)"; }
-        }
-        if tab == 7: Rectangle {
-            Text { x: 28px; y: 24px; text: "Privacy"; color: Theme.ink; font-size: 24px; font-weight: 800; }
-            Row { x: 28px; y: 76px; width: 574px; title: "Offline"; subtitle: "No internet needed"; }
-            Row { x: 28px; y: 176px; width: 574px; title: "No tracking"; subtitle: "Nothing leaves this PC"; }
-            Row { x: 28px; y: 276px; width: 574px; title: "Local data only"; subtitle: "Clear learned words anytime"; }
-        }
-        if tab == 8: Rectangle {
-            Text { x: 28px; y: 24px; text: "Bug Report"; color: Theme.ink; font-size: 24px; font-weight: 800; }
-            Row { x: 28px; y: 76px; width: 574px; title: "Copy report"; subtitle: "Paste anywhere"; }
-            Row { x: 28px; y: 176px; width: 574px; title: "Open email app"; subtitle: "Send to the developer"; }
-            Row { x: 28px; y: 276px; width: 574px; title: "Describe the problem"; subtitle: "What happened, what you expected"; }
+            Text { x: 276px; y: 190px; text: "Mobile number"; color: Theme.muted; font-size: 15px; }
+            Text { x: 276px; y: 218px; text: "01736943501"; color: Theme.ink; font-size: 26px; font-weight: 800; }
+            Btn { x: 276px; y: 268px; width: 180px; label: "Copy number"; primary: true; }
+            Text { x: 276px; y: 340px; text: "1. Choose  2. Copy the number  3. Send money"; color: Theme.muted; font-size: 15px; }
+            Text { x: 28px; y: 420px; text: "Thank you sincerely for your generosity."; color: Theme.accent; font-size: 16px; font-weight: 700; }
         }
     }
 
